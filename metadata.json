@@ -1,0 +1,18 @@
+{
+  "name": "upaternostro-ntfy",
+  "version": "0.1.0",
+  "author": "upaternostro",
+  "summary": "Install and configure NTFY server",
+  "license": "EUPL-1.2",
+  "source": "https://github.com/upaternostro/upaternostro-ntfy",
+  "project_page": "https://github.com/upaternostro/upaternostro-ntfy",
+  "issues_url": "https://github.com/upaternostro/upaternostro-ntfy/issues",
+  "dependencies": [
+    {
+      "name": "puppetlabs-stdlib",
+      "version_requirement": ">= 1.0.0"
+    }
+  ],
+  "data_provider": null
+}
+
