@@ -1,0 +1,47 @@
+# Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
+# @summary Configures the official APT repository and installs the ntfy package
+class ntfy::install (
+  String  $keyrings_dir       = $ntfy::params::keyrings_dir,
+  String  $keyrings_file      = $ntfy::params::keyrings_file,
+  String  $keyring_source     = $ntfy::params::keyring_source,
+  String  $apt_list_file      = $ntfy::params::apt_list_file,
+  String  $apt_update_command = $ntfy::params::apt_update_command,
+  String  $package_name       = $ntfy::params::package_name,
+) {
+  $arch = $facts['os']['architecture'] ? {
+    'aarch64' => 'arm64',
+    default   => 'amd64',
+  }
+
+  file { "${keyrings_dir}":
+    ensure => directory,
+    mode   => '0755',
+  }
+
+  file { "${keyrings_file}":
+    ensure => file,
+    source => "${keyring_source}",
+    mode   => '0644',
+  }
+
+  file { "${apt_list_file}":
+    ensure  => file,
+    content => "deb [arch=${arch} signed-by=${keyrings_file}] https://archive.ntfy.sh/apt stable main\n",
+    mode    => '0644',
+    require => File["${keyrings_file}"],
+    notify  => Exec['ntfy_apt_update'],
+  }
+
+  exec { 'ntfy_apt_update':
+    command     => "${apt_update_command}",
+    refreshonly => true,
+  }
+
+  package { "${package_name}":
+    ensure  => installed,
+    require => [
+      File["${apt_list_file}"],
+      Exec['ntfy_apt_update'],
+    ],
+  }
+}

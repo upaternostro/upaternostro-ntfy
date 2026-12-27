@@ -1,0 +1,21 @@
+# Bundler & Ruby
+.bundle/
+vendor/
+Gemfile.lock
+
+# Puppet / rspec-puppet fixtures & build artifacts
+spec/fixtures/
+pkg/
+junit/
+log/
+coverage/
+.tmp/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

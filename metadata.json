@@ -1,8 +1,8 @@
 {
   "name": "upaternostro-ntfy",
   "version": "0.1.0",
-  "author": "upaternostro",
-  "summary": "Install and configure NTFY server",
+  "author": "Ugo Paternostro",
+  "summary": "Installs, configures, and manages an ntfy notification server on Debian with Apache2, Nginx, or Caddy HTTPS reverse proxy, users, ACLs, API tokens, and Puppet Report Processor.",
   "license": "EUPL-1.2",
   "source": "https://github.com/upaternostro/upaternostro-ntfy",
   "project_page": "https://github.com/upaternostro/upaternostro-ntfy",
@@ -13,6 +13,31 @@
       "version_requirement": ">= 1.0.0"
     }
   ],
-  "data_provider": null
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": [
+        "11",
+        "12",
+        "13"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "puppet",
+      "version_requirement": ">= 5.0.0 < 9.0.0"
+    }
+  ],
+  "tags": [
+    "ntfy",
+    "notifications",
+    "push",
+    "alerting",
+    "apache",
+    "nginx",
+    "caddy",
+    "report",
+    "debian"
+  ]
 }
-
