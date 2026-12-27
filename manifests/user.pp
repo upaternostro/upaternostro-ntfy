@@ -4,7 +4,7 @@ define ntfy::user (
   Enum['present', 'absent']   $ensure       = 'present',
   Optional[Sensitive[String]] $password     = undef,
   Enum['user', 'admin']       $role         = 'user',
-  String                      $user         = $ntfy::params::user,
+  String                      $os_user      = $ntfy::params::os_user,
   String                      $ntfy_command = $ntfy::params::ntfy_command,
 ) {
   require ntfy::params
@@ -18,13 +18,13 @@ define ntfy::user (
     exec { "ntfy_create_user_${title}":
       command     => "${ntfy_command} user add --role=${role} '${title}'",
       environment => ["NTFY_PASSWORD=${password.unwrap}"],
-      user        => $user,
+      user        => $os_user,
       unless      => "${ntfy_command} user list | /bin/grep -q '^user ${title} '",
     }
   } else {
     exec { "ntfy_remove_user_${title}":
       command => "${ntfy_command} user del '${title}'",
-      user    => $user,
+      user    => $os_user,
       onlyif  => "${ntfy_command}y user list | /bin/grep -q '^user ${title} '",
     }
   }

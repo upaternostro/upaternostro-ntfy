@@ -5,9 +5,10 @@ define ntfy::token (
   Enum['present', 'absent'] $ensure       = 'present',
   String                    $label        = $title,
   Optional[String]          $expires      = undef,
-  String                    $user         = $ntfy::params::user,
+  String                    $os_user      = $ntfy::params::os_user,
   String                    $ntfy_command = $ntfy::params::ntfy_command,
-) inherits ntfy::params {
+) {
+  require ntfy::params
   require ntfy::service
 
   if $ensure == 'present' {
@@ -18,14 +19,14 @@ define ntfy::token (
 
     exec { "ntfy_create_token_${user}_${label}":
       command => "${ntfy_command} token add ${expires_flag} --label='${label}' '${user}'",
-      user    => $user,
+      user    => $os_user,
       unless  => "${ntfy_command} token list '${user}' | /bin/grep -qF '(${label})'",
       require => Ntfy::User[$user],
     }
   } else {
     exec { "ntfy_remove_token_${user}_${label}":
       command => "/bin/sh -c \"${ntfy_command} token list '${user}' | /bin/grep -F '(${label})' | /usr/bin/awk '{print \\$3}' | /usr/bin/xargs -r ${ntfy_command} token remove '${user}'\"",
-      user    => $user,
+      user    => $os_user,
       onlyif  => "${ntfy_command} token list '${user}' | /bin/grep -qF '(${label})'",
     }
   }
