@@ -18,7 +18,7 @@ class ntfy::params {
       $os_group             = 'ntfy'
       $config_file          = '/etc/ntfy/server.yml'
       $root_user            = 'root'
-      $package_version      = '2.39.0'
+      $package_version      = '2.40.0'
       # service.pp parameters
       $service_name         = 'ntfy'
       # user.pp, access.pp and token.pp parameters (also use $os_user above)
