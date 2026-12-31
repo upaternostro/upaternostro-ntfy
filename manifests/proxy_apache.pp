@@ -43,7 +43,7 @@ class ntfy::proxy_apache (
   file { "/etc/apache2/sites-available/${domain}.conf":
     ensure  => file,
     mode    => '0644',
-    content => @("EOT"),
+    content => @("EOT"/$),
       <VirtualHost *:80>
         ServerName ${domain}
         Redirect permanent / https://${domain}/

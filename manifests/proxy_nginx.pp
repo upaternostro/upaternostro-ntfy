@@ -35,84 +35,66 @@ class ntfy::proxy_nginx (
     ensure => installed,
   }
 
+  # Certbot only obtains the certificate ("certonly"): the site file stays
+  # fully owned by Puppet, so later runs cannot drop the HTTPS configuration.
   if $use_certbot {
-    file { "/etc/nginx/sites-available/${domain}.conf":
-      ensure  => file,
-      mode    => '0644',
-      content => @("EOT"),
-        server {
-          listen 80;
-          listen [::]:80;
-          server_name ${domain};
+    $real_ssl_cert = "/etc/letsencrypt/live/${domain}/fullchain.pem"
+    $real_ssl_key  = "/etc/letsencrypt/live/${domain}/privkey.pem"
+    $site_require  = Exec["certbot_nginx_${domain}"]
 
-          client_max_body_size ${client_max_body_size};
-
-          location / {
-            proxy_pass http://${upstream};
-            proxy_http_version 1.1;
-
-            proxy_set_header Upgrade \$http_upgrade;
-            proxy_set_header Connection "upgrade";
-            proxy_set_header Host \$http_host;
-            proxy_set_header X-Real-IP \$remote_addr;
-            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
-
-            proxy_buffering off;
-            proxy_request_buffering off;
-            proxy_connect_timeout 3m;
-            proxy_send_timeout 3m;
-            proxy_read_timeout 3m;
-          }
-        }
-        | EOT
-      require => Package['nginx'],
-      notify  => Service['nginx'],
+    exec { "certbot_nginx_${domain}":
+      command => "/usr/bin/certbot certonly --nginx -n --agree-tos --email '${email}' -d '${domain}'",
+      creates => $real_ssl_cert,
+      require => Package['nginx', 'certbot', 'python3-certbot-nginx'],
     }
   } else {
-    file { "/etc/nginx/sites-available/${domain}.conf":
-      ensure  => file,
-      mode    => '0644',
-      content => @("EOT"),
-        server {
-          listen 80;
-          listen [::]:80;
-          server_name ${domain};
-          return 301 https://\$host\$request_uri;
+    $real_ssl_cert = $ssl_cert
+    $real_ssl_key  = $ssl_key
+    $site_require  = Package['nginx']
+  }
+
+  file { "/etc/nginx/sites-available/${domain}.conf":
+    ensure  => file,
+    mode    => '0644',
+    content => @("EOT"/$),
+      server {
+        listen 80;
+        listen [::]:80;
+        server_name ${domain};
+        return 301 https://\$host\$request_uri;
+      }
+
+      server {
+        listen 443 ssl http2;
+        listen [::]:443 ssl http2;
+        server_name ${domain};
+
+        ssl_certificate     ${real_ssl_cert};
+        ssl_certificate_key ${real_ssl_key};
+
+        client_max_body_size ${client_max_body_size};
+
+        location / {
+          proxy_pass http://${upstream};
+          proxy_http_version 1.1;
+
+          proxy_set_header Upgrade \$http_upgrade;
+          proxy_set_header Connection "upgrade";
+          proxy_set_header Host \$http_host;
+          proxy_set_header X-Real-IP \$remote_addr;
+          proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto "https";
+
+          proxy_buffering off;
+          proxy_request_buffering off;
+          proxy_connect_timeout 3m;
+          proxy_send_timeout 3m;
+          proxy_read_timeout 3m;
         }
-
-        server {
-          listen 443 ssl http2;
-          listen [::]:443 ssl http2;
-          server_name ${domain};
-
-          ssl_certificate     ${ssl_cert};
-          ssl_certificate_key ${ssl_key};
-
-          client_max_body_size ${client_max_body_size};
-
-          location / {
-            proxy_pass http://${upstream};
-            proxy_http_version 1.1;
-
-            proxy_set_header Upgrade \$http_upgrade;
-            proxy_set_header Connection "upgrade";
-            proxy_set_header Host \$http_host;
-            proxy_set_header X-Real-IP \$remote_addr;
-            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto "https";
-
-            proxy_buffering off;
-            proxy_request_buffering off;
-            proxy_connect_timeout 3m;
-            proxy_send_timeout 3m;
-            proxy_read_timeout 3m;
-          }
-        }
-        | EOT
-      require => Package['nginx'],
-      notify  => Service['nginx'],
-    }
+      }
+      | EOT
+    require => $site_require,
+    notify  => Service['nginx'],
   }
 
   file { "/etc/nginx/sites-enabled/${domain}.conf":
@@ -126,17 +108,5 @@ class ntfy::proxy_nginx (
     ensure  => running,
     enable  => true,
     require => Package['nginx'],
-  }
-
-  if $use_certbot {
-    exec { "certbot_nginx_${domain}":
-      command => "/usr/bin/certbot --nginx -n --agree-tos --email '${email}' -d '${domain}' --redirect",
-      creates => "/etc/letsencrypt/live/${domain}/fullchain.pem",
-      require => [
-        Package['certbot', 'python3-certbot-nginx'],
-        File["/etc/nginx/sites-enabled/${domain}.conf"],
-        Service['nginx'],
-      ],
-    }
   }
 }
