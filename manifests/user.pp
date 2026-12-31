@@ -1,11 +1,12 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Manages a user in the ntfy SQLite database
 define ntfy::user (
-  Enum['present', 'absent']   $ensure       = 'present',
-  Optional[Sensitive[String]] $password     = undef,
-  Enum['user', 'admin']       $role         = 'user',
-  String                      $os_user      = $ntfy::params::os_user,
-  String                      $ntfy_command = $ntfy::params::ntfy_command,
+  Enum['present', 'absent']                   $ensure       = 'present',
+  Optional[Sensitive[String]]                 $password     = undef,
+  Enum['user', 'admin']                       $role         = 'user',
+  Optional[Pattern[/\A([-_A-Za-z0-9]+|-)\z/]] $tier         = undef,
+  String                                      $os_user      = $ntfy::params::os_user,
+  String                                      $ntfy_command = $ntfy::params::ntfy_command,
 ) {
   require ntfy::params
   require ntfy::service
@@ -26,6 +27,24 @@ define ntfy::user (
       command => "${ntfy_command} user del '${title}'",
       user    => $os_user,
       onlyif  => "${ntfy_command} user list | /bin/grep -q '^user ${title} '",
+    }
+  }
+
+  if $ensure == 'present' and $tier != undef {
+    # ntfy lists the tier name, not its code: look the name up first
+    $name_of = "${ntfy_command} tier list | /bin/sed -n '/^tier ${tier} (id: /,/^- Name: /s/^- Name: //p'"
+    $wanted = $tier ? {
+      '-'     => 'none',
+      default => "\$(${name_of})",
+    }
+    $header = "${ntfy_command} access '${title}' 2>&1 | /usr/bin/head -n1"
+
+    exec { "ntfy_user_tier_${title}":
+      command  => "${ntfy_command} user change-tier '${title}' '${tier}'",
+      provider => shell,
+      user     => $os_user,
+      unless   => "n=\"${wanted}\"; ${header} | /bin/grep -qF -e \"tier: \$n)\" -e \"tier: \$n, \"",
+      require  => Exec["ntfy_create_user_${title}"],
     }
   }
 }

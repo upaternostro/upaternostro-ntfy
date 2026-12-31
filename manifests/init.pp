@@ -181,6 +181,7 @@ class ntfy (
       'json']]          $log_format                               = undef,
   Optional[String]      $log_file                                 = undef,
   # Security configurations
+  Hash[String,Hash]     $tiers                                    = {},
   Hash[String,Hash]     $users                                    = {},
   Hash[String,Hash]     $access_rules                             = {},
   Hash[String,Hash]     $tokens                                   = {},
@@ -222,6 +223,12 @@ class ntfy (
     service_name    => $service_name,
     service_ensure  => $service_ensure,
     service_enable  => $service_enable,
+  }
+
+  $tiers.each |String $code, Hash $params| {
+    ntfy::tier { $code:
+      * => $params,
+    }
   }
 
   $users.each |String $username, Hash $params| {

@@ -124,6 +124,28 @@ class { 'ntfy':
 
 ---
 
+## Tiers
+
+```puppet
+class { 'ntfy':
+  tiers => {
+    'pro' => {
+      display_name               => 'Pro',
+      message_limit              => 10000,
+      message_expiry_duration    => '24h',
+      attachment_file_size_limit => '100M',
+    },
+  },
+  users => {
+    'alice' => { password => Sensitive('change-me'), tier => 'pro' },
+  },
+}
+```
+
+The hash key is the tier code. Unset limits are left as they are; `tier => '-'` removes a user's tier.
+
+---
+
 ## HTTPS Reverse Proxy Options
 
 Choose **one** of the following reverse proxy classes depending on your frontend web server. Make sure `behind_proxy => true` is set on the main `ntfy` class.
