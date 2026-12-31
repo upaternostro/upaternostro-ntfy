@@ -26,34 +26,34 @@ class ntfy::install (
     default   => 'amd64',
   }
 
-  file { "${keyrings_dir}":
+  file { $keyrings_dir:
     ensure => directory,
     mode   => '0755',
   }
 
-  file { "${keyrings_file}":
+  file { $keyrings_file:
     ensure => file,
-    source => "${keyring_source}",
+    source => $keyring_source,
     mode   => '0644',
   }
 
-  file { "${apt_list_file}":
+  file { $apt_list_file:
     ensure  => file,
     content => "deb [arch=${arch} signed-by=${keyrings_file}] https://archive.ntfy.sh/apt stable main\n",
     mode    => '0644',
-    require => File["${keyrings_file}"],
+    require => File[$keyrings_file],
     notify  => Exec['ntfy_apt_update'],
   }
 
   exec { 'ntfy_apt_update':
-    command     => "${apt_update_command}",
+    command     => $apt_update_command,
     refreshonly => true,
   }
 
-  package { "${package_name}":
+  package { $package_name:
     ensure  => installed,
     require => [
-      File["${apt_list_file}"],
+      File[$apt_list_file],
       Exec['ntfy_apt_update'],
     ],
   }

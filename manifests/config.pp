@@ -27,18 +27,19 @@ class ntfy::config (
   String  $root_user            = $ntfy::params::root_user,
   String  $package_version      = $ntfy::params::package_version,
 ) inherits ntfy::params {
-  file { ["${cache_dir}", "${attachment_cache_dir}", "${lib_dir}"]:
+  file { [$cache_dir, $attachment_cache_dir, $lib_dir]:
     ensure => directory,
     owner  => $os_user,
     group  => $os_group,
     mode   => '0750',
   }
 
-  file { "${config_file}":
-    ensure  => file,
-    owner   => $root_user,
-    group   => $os_group,
-    mode    => '0640',
-    content => epp("ntfy/server_${package_version}.yml.epp"),
+  file { $config_file:
+    ensure    => file,
+    owner     => $root_user,
+    group     => $os_group,
+    mode      => '0640',
+    show_diff => false,
+    content   => Sensitive(epp("ntfy/server_${package_version}.yml.epp")),
   }
 }

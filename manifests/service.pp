@@ -12,7 +12,7 @@ class ntfy::service (
   String  $service_ensure = $ntfy::params::service_ensure,
   Boolean $service_enable = $ntfy::params::service_enable,
 ) inherits ntfy::params {
-  service { "${service_name}":
+  service { $service_name:
     ensure => $service_ensure,
     enable => $service_enable,
   }

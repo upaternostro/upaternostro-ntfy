@@ -418,25 +418,25 @@ class ntfy (
   }
 
   class { 'ntfy::install':
-    keyrings_dir        => $keyrings_dir,
-    keyrings_file       => $keyrings_file,
-    keyring_source      => $keyring_source,
-    apt_list_file       => $apt_list_file,
-    apt_update_command  => $apt_update_command,
-    package_name        => $package_name,
+    keyrings_dir       => $keyrings_dir,
+    keyrings_file      => $keyrings_file,
+    keyring_source     => $keyring_source,
+    apt_list_file      => $apt_list_file,
+    apt_update_command => $apt_update_command,
+    package_name       => $package_name,
   } -> class { 'ntfy::config':
-    cache_dir             => $cache_dir,
-    attachment_cache_dir  => $attachment_cache_dir,
-    lib_dir               => $lib_dir,
-    os_user               => $os_user,
-    os_group              => $os_group,
-    config_file           => $config_file,
-    root_user             => $root_user,
-    package_version       => $package_version,
+    cache_dir            => $cache_dir,
+    attachment_cache_dir => $attachment_cache_dir,
+    lib_dir              => $lib_dir,
+    os_user              => $os_user,
+    os_group             => $os_group,
+    config_file          => $config_file,
+    root_user            => $root_user,
+    package_version      => $package_version,
   } ~> class { 'ntfy::service':
-    service_name    => $service_name,
-    service_ensure  => $service_ensure,
-    service_enable  => $service_enable,
+    service_name   => $service_name,
+    service_ensure => $service_ensure,
+    service_enable => $service_enable,
   }
 
   $tiers.each |String $code, Hash $params| {

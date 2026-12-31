@@ -15,7 +15,7 @@
 #
 # base-url:
 <% unless $ntfy::base_url.empty { -%>
-base-url: <%= $ntfy::base_url %>
+base-url: <%= $ntfy::base_url.to_json %>
 <% } -%>
 
 # Listen address for the HTTP & HTTPS web server. If "listen-https" is set, you must also
@@ -29,11 +29,11 @@ base-url: <%= $ntfy::base_url %>
 #
 # listen-http: ":80"
 <% unless $ntfy::listen_http.empty { -%>
-listen-http: "<%= $ntfy::listen_http %>"
+listen-http: <%= $ntfy::listen_http.to_json %>
 <% } -%>
 # listen-https:
 <% unless $ntfy::listen_https.empty { -%>
-listen-https: <%= $ntfy::listen_https %>
+listen-https: <%= $ntfy::listen_https.to_json %>
 <% } -%>
 
 # Listen on a Unix socket, e.g. /var/lib/ntfy/ntfy.sock
@@ -41,11 +41,11 @@ listen-https: <%= $ntfy::listen_https %>
 #
 # listen-unix: <socket-path>
 <% unless $ntfy::listen_unix.empty { -%>
-listen-unix: <%= $ntfy::listen_unix %>
+listen-unix: <%= $ntfy::listen_unix.to_json %>
 <% } -%>
 # listen-unix-mode: <linux permissions, e.g. 0700>
 <% unless $ntfy::listen_unix_mode.empty { -%>
-listen-unix-mode: <%= $ntfy::listen_unix_mode %>
+listen-unix-mode: <%= $ntfy::listen_unix_mode.to_json %>
 <% } -%>
 
 # Experimental: local admin socket that serves the admin API without credentials. Whoever can open the
@@ -58,11 +58,11 @@ listen-unix-mode: <%= $ntfy::listen_unix_mode %>
 #
 # key-file: <filename>
 <% unless $ntfy::key_file.empty { -%>
-key-file: <%= $ntfy::key_file %>
+key-file: <%= $ntfy::key_file.to_json %>
 <% } -%>
 # cert-file: <filename>
 <% unless $ntfy::cert_file.empty { -%>
-cert-file: <%= $ntfy::cert_file %>
+cert-file: <%= $ntfy::cert_file.to_json %>
 <% } -%>
 
 # If set, also publish messages to a Firebase Cloud Messaging (FCM) topic for your app.
@@ -70,7 +70,7 @@ cert-file: <%= $ntfy::cert_file %>
 #
 # firebase-key-file: <filename>
 <% unless $ntfy::firebase_key_file.empty { -%>
-firebase-key-file: <%= $ntfy::firebase_key_file %>
+firebase-key-file: <%= $ntfy::firebase_key_file.to_json %>
 <% } -%>
 
 # If set, limit the messages sent to Firebase for visitors without a paid tier. Each visitor and each topic
@@ -82,7 +82,7 @@ firebase-key-file: <%= $ntfy::firebase_key_file %>
 #
 # experimental-firebase-limit: "visitor-burst=5,visitor-refill=1m,topic-burst=10,topic-refill=6m"
 <% unless $ntfy::experimental_firebase_limit.empty { -%>
-experimental-firebase-limit: "<%= $ntfy::experimental_firebase_limit %>"
+experimental-firebase-limit: <%= $ntfy::experimental_firebase_limit.to_json %>
 <% } -%>
 
 # If set to "device", ask newly registered apps to get Firebase messages sent to their device's Firebase
@@ -91,7 +91,7 @@ experimental-firebase-limit: "<%= $ntfy::experimental_firebase_limit %>"
 #
 # experimental-firebase-default-delivery: topic
 <% unless $ntfy::experimental_firebase_default_delivery.empty { -%>
-experimental-firebase-default-delivery: <%= $ntfy::experimental_firebase_default_delivery %>
+experimental-firebase-default-delivery: <%= $ntfy::experimental_firebase_default_delivery.to_json %>
 <% } -%>
 
 # If "database-url" is set, ntfy will use PostgreSQL for all database-backed stores (message cache,
@@ -117,7 +117,7 @@ experimental-firebase-default-delivery: <%= $ntfy::experimental_firebase_default
 #
 # database-url: <connection-string>
 <% unless ntfy::unwrap($ntfy::database_url).empty { -%>
-database-url: "<%= ntfy::unwrap($ntfy::database_url) %>"
+database-url: <%= ntfy::unwrap($ntfy::database_url).to_json %>
 <% } -%>
 
 # Optional PostgreSQL read replicas, used for read queries to take load off the primary. Requires
@@ -129,7 +129,7 @@ database-url: "<%= ntfy::unwrap($ntfy::database_url) %>"
 <% unless $ntfy::database_replica_url.empty { -%>
 database-replica-urls:
 <% $ntfy::database_replica_url.each |String $url| { -%>
-  - <%= ntfy::unwrap($url) %>
+  - <%= ntfy::unwrap($url).to_json %>
 <% } -%>
 <% } -%>
 
@@ -174,35 +174,35 @@ database-replica-urls:
 #
 # cluster-listen: <ip:port>
 <% unless $ntfy::cluster_listen.empty { -%>
-cluster-listen: <%= $ntfy::cluster_listen %>
+cluster-listen: <%= $ntfy::cluster_listen.to_json %>
 <% } -%>
 # cluster-node-id: <hostname>
 <% unless $ntfy::cluster_node_id.empty { -%>
-cluster-node-id: <%= $ntfy::cluster_node_id %>
+cluster-node-id: <%= $ntfy::cluster_node_id.to_json %>
 <% } -%>
 # cluster-advertise-url: "http://<ip:port>"
 <% unless $ntfy::cluster_advertise_url.empty { -%>
-cluster-advertise-url: "<%= $ntfy::cluster_advertise_url %>"
+cluster-advertise-url: <%= $ntfy::cluster_advertise_url.to_json %>
 <% } -%>
 # cluster-secret: <secret>
 <% unless ntfy::unwrap($ntfy::cluster_secret).empty { -%>
-cluster-secret: <%= ntfy::unwrap($ntfy::cluster_secret) %>
+cluster-secret: <%= ntfy::unwrap($ntfy::cluster_secret).to_json %>
 <% } -%>
 # cluster-batch-linger: 500ms
 <% unless $ntfy::cluster_batch_linger.empty { -%>
-cluster-batch-linger: <%= $ntfy::cluster_batch_linger %>
+cluster-batch-linger: <%= $ntfy::cluster_batch_linger.to_json %>
 <% } -%>
 # cluster-role: active
 <% unless $ntfy::cluster_role.empty { -%>
-cluster-role: <%= $ntfy::cluster_role %>
+cluster-role: <%= $ntfy::cluster_role.to_json %>
 <% } -%>
 # cluster-drain-delay: 15s
 <% unless $ntfy::cluster_drain_delay.empty { -%>
-cluster-drain-delay: <%= $ntfy::cluster_drain_delay %>
+cluster-drain-delay: <%= $ntfy::cluster_drain_delay.to_json %>
 <% } -%>
 # cluster-drain-duration: 1m
 <% unless $ntfy::cluster_drain_duration.empty { -%>
-cluster-drain-duration: <%= $ntfy::cluster_drain_duration %>
+cluster-drain-duration: <%= $ntfy::cluster_drain_duration.to_json %>
 <% } -%>
 
 # If "cache-file" is set, messages are cached in a local SQLite database instead of only in-memory.
@@ -238,23 +238,23 @@ cluster-drain-duration: <%= $ntfy::cluster_drain_duration %>
 #
 # cache-file: <filename>
 <% unless $ntfy::cache_file.empty { -%>
-cache-file: <%= $ntfy::cache_file %>
+cache-file: <%= $ntfy::cache_file.to_json %>
 <% } -%>
 # cache-duration: "12h"
 <% unless $ntfy::cache_duration.empty { -%>
-cache-duration: "<%= $ntfy::cache_duration %>"
+cache-duration: <%= $ntfy::cache_duration.to_json %>
 <% } -%>
 # cache-startup-queries:
 <% unless $ntfy::cache_startup_queries.empty { -%>
-cache-startup-queries: <%= $ntfy::cache_startup_queries %>
+cache-startup-queries: <%= $ntfy::cache_startup_queries.to_json %>
 <% } -%>
 # cache-batch-size: 0
 <% unless $ntfy::cache_batch_size.empty { -%>
-cache-batch-size: <%= $ntfy::cache_batch_size %>
+cache-batch-size: <%= $ntfy::cache_batch_size.to_json %>
 <% } -%>
 # cache-batch-timeout: "0ms"
 <% unless $ntfy::cache_batch_timeout.empty { -%>
-cache-batch-timeout: "<%= $ntfy::cache_batch_timeout %>"
+cache-batch-timeout: <%= $ntfy::cache_batch_timeout.to_json %>
 <% } -%>
 
 # If set, access to the ntfy server and API can be controlled on a granular level using
@@ -288,22 +288,22 @@ cache-batch-timeout: "<%= $ntfy::cache_batch_timeout %>"
 #
 # auth-file: <filename>
 <% unless $ntfy::real_auth_file.empty { -%>
-auth-file: <%= $ntfy::real_auth_file %>
+auth-file: <%= $ntfy::real_auth_file.to_json %>
 <% } -%>
 # auth-default-access: "read-write"
 <% unless $ntfy::auth_default_access.empty { -%>
-auth-default-access: "<%= $ntfy::auth_default_access %>"
+auth-default-access: <%= $ntfy::auth_default_access.to_json %>
 <% } -%>
 # auth-startup-queries:
 <% unless $ntfy::auth_startup_queries.empty { -%>
-auth-startup-queries: <%= $ntfy::auth_startup_queries %>
+auth-startup-queries: <%= $ntfy::auth_startup_queries.to_json %>
 <% } -%>
 # auth-users:
 <% unless $ntfy::auth_users.empty { -%>
 auth-users:
 <% $ntfy::auth_users.each |String $user, Hash $data| { -%>
 <% $hash = $data['password_hash'] ? { Sensitive => $data['password_hash'].unwrap, default => $data['password_hash'] } -%>
-  - <%= "${user}:${hash}:${pick($data['role'], 'user')}" %>
+  - <%= "${user}:${hash}:${pick($data['role'], 'user')}".to_json %>
 <% } -%>
 <% } -%>
 # auth-access:
@@ -311,7 +311,7 @@ auth-users:
 auth-access:
 <% $ntfy::auth_access.each |$user, $rules| { -%>
 <% [$rules].flatten.each |$rule| { -%>
-  - <%= "${user}:${rule['topic_pattern']}:${rule['access']}" %>
+  - <%= "${user}:${rule['topic_pattern']}:${rule['access']}".to_json %>
 <% } -%>
 <% } -%>
 <% } -%>
@@ -322,13 +322,13 @@ auth-tokens:
 <% [$tokens].flatten.each |$entry| { -%>
 <% $value = $entry['token'] ? { Sensitive => $entry['token'].unwrap, default => $entry['token'] } -%>
 <% $suffix = $entry['label'] ? { undef => '', default => ":${entry['label']}" } -%>
-  - <%= "${user}:${value}${suffix}" %>
+  - <%= "${user}:${value}${suffix}".to_json %>
 <% } -%>
 <% } -%>
 <% } -%>
 # auth-access-cache: false
 <% if $ntfy::auth_access_cache != undef { -%>
-auth-access-cache: <%= $ntfy::auth_access_cache %>
+auth-access-cache: <%= $ntfy::auth_access_cache.to_json %>
 <% } -%>
 
 # If set, the X-Forwarded-For header (or whatever is configured in proxy-forwarded-header) is used to determine
@@ -347,15 +347,15 @@ auth-access-cache: <%= $ntfy::auth_access_cache %>
 #
 # behind-proxy: false
 <% if $ntfy::behind_proxy != undef { -%>
-behind-proxy: <%= $ntfy::behind_proxy %>
+behind-proxy: <%= $ntfy::behind_proxy.to_json %>
 <% } -%>
 # proxy-forwarded-header: "X-Forwarded-For"
 <% unless $ntfy::proxy_forwarded_header.empty { -%>
-proxy-forwarded-header: "<%= $ntfy::proxy_forwarded_header %>"
+proxy-forwarded-header: <%= $ntfy::proxy_forwarded_header.to_json %>
 <% } -%>
 # proxy-trusted-hosts:
 <% unless $ntfy::proxy_trusted_hosts.empty { -%>
-proxy-trusted-hosts: <%= $ntfy::proxy_trusted_hosts %>
+proxy-trusted-hosts: <%= $ntfy::proxy_trusted_hosts.to_json %>
 <% } -%>
 
 # If enabled, clients can attach files to notifications as attachments. Minimum settings to enable attachments
@@ -369,19 +369,19 @@ proxy-trusted-hosts: <%= $ntfy::proxy_trusted_hosts %>
 #
 # attachment-cache-dir:
 <% unless $ntfy::attachment_cache_dir.empty { -%>
-attachment-cache-dir: <%= $ntfy::attachment_cache_dir %>
+attachment-cache-dir: <%= $ntfy::attachment_cache_dir.to_json %>
 <% } -%>
 # attachment-total-size-limit: "5G"
 <% unless $ntfy::attachment_total_size_limit.empty { -%>
-attachment-total-size-limit: "<%= $ntfy::attachment_total_size_limit %>"
+attachment-total-size-limit: <%= $ntfy::attachment_total_size_limit.to_json %>
 <% } -%>
 # attachment-file-size-limit: "15M"
 <% unless $ntfy::attachment_file_size_limit.empty { -%>
-attachment-file-size-limit: "<%= $ntfy::attachment_file_size_limit %>"
+attachment-file-size-limit: <%= $ntfy::attachment_file_size_limit.to_json %>
 <% } -%>
 # attachment-expiry-duration: "3h"
 <% unless $ntfy::attachment_expiry_duration.empty { -%>
-attachment-expiry-duration: "<%= $ntfy::attachment_expiry_duration %>"
+attachment-expiry-duration: <%= $ntfy::attachment_expiry_duration.to_json %>
 <% } -%>
 
 # Template directory for message templates.
@@ -404,7 +404,7 @@ attachment-expiry-duration: "<%= $ntfy::attachment_expiry_duration %>"
 #
 # template-dir: "/etc/ntfy/templates"
 <% unless $ntfy::template_dir.empty { -%>
-template-dir: "<%= $ntfy::template_dir %>"
+template-dir: <%= $ntfy::template_dir.to_json %>
 <% } -%>
 
 # If enabled, allow outgoing e-mail notifications via the 'X-Email' header. If this header is set,
@@ -421,23 +421,23 @@ template-dir: "<%= $ntfy::template_dir %>"
 #
 # smtp-sender-addr:
 <% unless $ntfy::smtp_sender_addr.empty { -%>
-smtp-sender-addr: <%= $ntfy::smtp_sender_addr %>
+smtp-sender-addr: <%= $ntfy::smtp_sender_addr.to_json %>
 <% } -%>
 # smtp-sender-from:
 <% unless $ntfy::smtp_sender_from.empty { -%>
-smtp-sender-from: <%= $ntfy::smtp_sender_from %>
+smtp-sender-from: <%= $ntfy::smtp_sender_from.to_json %>
 <% } -%>
 # smtp-sender-user:
 <% unless $ntfy::smtp_sender_user.empty { -%>
-smtp-sender-user: <%= $ntfy::smtp_sender_user %>
+smtp-sender-user: <%= $ntfy::smtp_sender_user.to_json %>
 <% } -%>
 # smtp-sender-pass:
 <% unless ntfy::unwrap($ntfy::smtp_sender_pass).empty { -%>
-smtp-sender-pass: "<%= ntfy::unwrap($ntfy::smtp_sender_pass) %>"
+smtp-sender-pass: <%= ntfy::unwrap($ntfy::smtp_sender_pass).to_json %>
 <% } -%>
 # smtp-sender-verify: false
 <% if $ntfy::smtp_sender_verify != undef { -%>
-smtp-sender-verify: <%= $ntfy::smtp_sender_verify %>
+smtp-sender-verify: <%= $ntfy::smtp_sender_verify.to_json %>
 <% } -%>
 
 # If enabled, ntfy will launch a lightweight SMTP server for incoming messages. Once configured, users can send
@@ -451,15 +451,15 @@ smtp-sender-verify: <%= $ntfy::smtp_sender_verify %>
 #
 # smtp-server-listen:
 <% unless $ntfy::smtp_server_listen.empty { -%>
-smtp-server-listen: <%= $ntfy::smtp_server_listen %>
+smtp-server-listen: <%= $ntfy::smtp_server_listen.to_json %>
 <% } -%>
 # smtp-server-domain:
 <% unless $ntfy::smtp_server_domain.empty { -%>
-smtp-server-domain: <%= $ntfy::smtp_server_domain %>
+smtp-server-domain: <%= $ntfy::smtp_server_domain.to_json %>
 <% } -%>
 # smtp-server-addr-prefix:
 <% unless $ntfy::smtp_server_addr_prefix.empty { -%>
-smtp-server-addr-prefix: <%= $ntfy::smtp_server_addr_prefix %>
+smtp-server-addr-prefix: <%= $ntfy::smtp_server_addr_prefix.to_json %>
 <% } -%>
 
 # Web Push support (background notifications for browsers)
@@ -482,31 +482,31 @@ smtp-server-addr-prefix: <%= $ntfy::smtp_server_addr_prefix %>
 #
 # web-push-public-key:
 <% unless $ntfy::web_push_public_key.empty { -%>
-web-push-public-key: <%= $ntfy::web_push_public_key %>
+web-push-public-key: <%= $ntfy::web_push_public_key.to_json %>
 <% } -%>
 # web-push-private-key:
 <% unless ntfy::unwrap($ntfy::web_push_private_key).empty { -%>
-web-push-private-key: <%= ntfy::unwrap($ntfy::web_push_private_key) %>
+web-push-private-key: <%= ntfy::unwrap($ntfy::web_push_private_key).to_json %>
 <% } -%>
 # web-push-file:
 <% unless $ntfy::web_push_file.empty { -%>
-web-push-file: <%= $ntfy::web_push_file %>
+web-push-file: <%= $ntfy::web_push_file.to_json %>
 <% } -%>
 # web-push-email-address:
 <% unless $ntfy::web_push_email_address.empty { -%>
-web-push-email-address: <%= $ntfy::web_push_email_address %>
+web-push-email-address: <%= $ntfy::web_push_email_address.to_json %>
 <% } -%>
 # web-push-startup-queries:
 <% unless $ntfy::web_push_startup_queries.empty { -%>
-web-push-startup-queries: <%= $ntfy::web_push_startup_queries %>
+web-push-startup-queries: <%= $ntfy::web_push_startup_queries.to_json %>
 <% } -%>
 # web-push-expiry-warning-duration: "55d"
 <% unless $ntfy::web_push_expiry_warning_duration.empty { -%>
-web-push-expiry-warning-duration: "<%= $ntfy::web_push_expiry_warning_duration %>"
+web-push-expiry-warning-duration: <%= $ntfy::web_push_expiry_warning_duration.to_json %>
 <% } -%>
 # web-push-expiry-duration: "60d"
 <% unless $ntfy::web_push_expiry_duration.empty { -%>
-web-push-expiry-duration: "<%= $ntfy::web_push_expiry_duration %>"
+web-push-expiry-duration: <%= $ntfy::web_push_expiry_duration.to_json %>
 <% } -%>
 
 # If enabled, ntfy can perform voice calls via Twilio via the "X-Call" header.
@@ -519,23 +519,23 @@ web-push-expiry-duration: "<%= $ntfy::web_push_expiry_duration %>"
 #
 # twilio-account:
 <% unless $ntfy::twilio_account.empty { -%>
-twilio-account: <%= $ntfy::twilio_account %>
+twilio-account: <%= $ntfy::twilio_account.to_json %>
 <% } -%>
 # twilio-auth-token:
 <% unless ntfy::unwrap($ntfy::twilio_auth_token).empty { -%>
-twilio-auth-token: <%= ntfy::unwrap($ntfy::twilio_auth_token) %>
+twilio-auth-token: <%= ntfy::unwrap($ntfy::twilio_auth_token).to_json %>
 <% } -%>
 # twilio-phone-number:
 <% unless $ntfy::twilio_phone_number.empty { -%>
-twilio-phone-number: <%= $ntfy::twilio_phone_number %>
+twilio-phone-number: <%= $ntfy::twilio_phone_number.to_json %>
 <% } -%>
 # twilio-verify-service:
 <% unless $ntfy::twilio_verify_service.empty { -%>
-twilio-verify-service: <%= $ntfy::twilio_verify_service %>
+twilio-verify-service: <%= $ntfy::twilio_verify_service.to_json %>
 <% } -%>
 # twilio-call-format:
 <% unless $ntfy::twilio_call_format.empty { -%>
-twilio-call-format: <%= $ntfy::twilio_call_format %>
+twilio-call-format: <%= $ntfy::twilio_call_format.to_json %>
 <% } -%>
 
 # Interval in which keepalive messages are sent to the client. This is to prevent
@@ -545,7 +545,7 @@ twilio-call-format: <%= $ntfy::twilio_call_format %>
 #
 # keepalive-interval: "45s"
 <% unless $ntfy::keepalive_interval.empty { -%>
-keepalive-interval: "<%= $ntfy::keepalive_interval %>"
+keepalive-interval: <%= $ntfy::keepalive_interval.to_json %>
 <% } -%>
 
 # Interval in which the manager prunes old messages, deletes topics
@@ -553,7 +553,7 @@ keepalive-interval: "<%= $ntfy::keepalive_interval %>"
 #
 # manager-interval: "1m"
 <% unless $ntfy::manager_interval.empty { -%>
-manager-interval: "<%= $ntfy::manager_interval %>"
+manager-interval: <%= $ntfy::manager_interval.to_json %>
 <% } -%>
 
 # Defines topic names that are not allowed, because they are otherwise used. There are a few default topics
@@ -581,7 +581,7 @@ disallowed-topics:
 #
 # web-root: /
 <% unless $ntfy::web_root.empty { -%>
-web-root: <%= $ntfy::web_root %>
+web-root: <%= $ntfy::web_root.to_json %>
 <% } -%>
 
 # Various feature flags used to control the web app, and API access, mainly around user and
@@ -594,19 +594,19 @@ web-root: <%= $ntfy::web_root %>
 #
 # enable-signup: false
 <% if $ntfy::enable_signup != undef { -%>
-enable-signup: <%= $ntfy::enable_signup %>
+enable-signup: <%= $ntfy::enable_signup.to_json %>
 <% } -%>
 # require-login: false
 <% if $ntfy::require_login != undef { -%>
-require-login: <%= $ntfy::require_login %>
+require-login: <%= $ntfy::require_login.to_json %>
 <% } -%>
 # enable-login: false
 <% if $ntfy::enable_login != undef { -%>
-enable-login: <%= $ntfy::enable_login %>
+enable-login: <%= $ntfy::enable_login.to_json %>
 <% } -%>
 # enable-reservations: false
 <% if $ntfy::enable_reservations != undef { -%>
-enable-reservations: <%= $ntfy::enable_reservations %>
+enable-reservations: <%= $ntfy::enable_reservations.to_json %>
 <% } -%>
 
 # Terms of service, privacy policy and legal notice (imprint)
@@ -621,15 +621,15 @@ enable-reservations: <%= $ntfy::enable_reservations %>
 #
 # terms-url:
 <% unless $ntfy::terms_url.empty { -%>
-terms-url: <%= $ntfy::terms_url %>
+terms-url: <%= $ntfy::terms_url.to_json %>
 <% } -%>
 # privacy-url:
 <% unless $ntfy::privacy_url.empty { -%>
-privacy-url: <%= $ntfy::privacy_url %>
+privacy-url: <%= $ntfy::privacy_url.to_json %>
 <% } -%>
 # legal-notice-url:
 <% unless $ntfy::legal_notice_url.empty { -%>
-legal-notice-url: <%= $ntfy::legal_notice_url %>
+legal-notice-url: <%= $ntfy::legal_notice_url.to_json %>
 <% } -%>
 
 # Server URL of a Firebase/APNS-connected ntfy server (likely "https://ntfy.sh").
@@ -648,11 +648,11 @@ legal-notice-url: <%= $ntfy::legal_notice_url %>
 #
 # upstream-base-url:
 <% unless $ntfy::upstream_base_url.empty { -%>
-upstream-base-url: <%= $ntfy::upstream_base_url %>
+upstream-base-url: <%= $ntfy::upstream_base_url.to_json %>
 <% } -%>
 # upstream-access-token:
 <% unless ntfy::unwrap($ntfy::upstream_access_token).empty { -%>
-upstream-access-token: <%= ntfy::unwrap($ntfy::upstream_access_token) %>
+upstream-access-token: <%= ntfy::unwrap($ntfy::upstream_access_token).to_json %>
 <% } -%>
 
 # Configures message-specific limits
@@ -664,25 +664,25 @@ upstream-access-token: <%= ntfy::unwrap($ntfy::upstream_access_token) %>
 #
 # message-size-limit: "4k"
 <% unless $ntfy::message_size_limit.empty { -%>
-message-size-limit: "<%= $ntfy::message_size_limit %>"
+message-size-limit: <%= $ntfy::message_size_limit.to_json %>
 <% } -%>
 # message-delay-limit: "3d"
 <% unless $ntfy::message_delay_limit.empty { -%>
-message-delay-limit: "<%= $ntfy::message_delay_limit %>"
+message-delay-limit: <%= $ntfy::message_delay_limit.to_json %>
 <% } -%>
 
 # Rate limiting: Total number of topics before the server rejects new topics.
 #
 # global-topic-limit: 15000
 <% unless $ntfy::global_topic_limit.empty { -%>
-global-topic-limit: <%= $ntfy::global_topic_limit %>
+global-topic-limit: <%= $ntfy::global_topic_limit.to_json %>
 <% } -%>
 
 # Rate limiting: Number of subscriptions per visitor (IP address)
 #
 # visitor-subscription-limit: 30
 <% unless $ntfy::visitor_subscription_limit.empty { -%>
-visitor-subscription-limit: <%= $ntfy::visitor_subscription_limit %>
+visitor-subscription-limit: <%= $ntfy::visitor_subscription_limit.to_json %>
 <% } -%>
 
 # Rate limiting: Allowed GET/PUT/POST requests per second, per visitor:
@@ -694,15 +694,15 @@ visitor-subscription-limit: <%= $ntfy::visitor_subscription_limit %>
 #
 # visitor-request-limit-burst: 60
 <% unless $ntfy::visitor_request_limit_burst.empty { -%>
-visitor-request-limit-burst: <%= $ntfy::visitor_request_limit_burst %>
+visitor-request-limit-burst: <%= $ntfy::visitor_request_limit_burst.to_json %>
 <% } -%>
 # visitor-request-limit-replenish: "5s"
 <% unless $ntfy::visitor_request_limit_replenish.empty { -%>
-visitor-request-limit-replenish: "<%= $ntfy::visitor_request_limit_replenish %>"
+visitor-request-limit-replenish: <%= $ntfy::visitor_request_limit_replenish.to_json %>
 <% } -%>
 # visitor-request-limit-exempt-hosts: ""
 <% unless $ntfy::visitor_request_limit_exempt_hosts.empty { -%>
-visitor-request-limit-exempt-hosts: "<%= $ntfy::visitor_request_limit_exempt_hosts %>"
+visitor-request-limit-exempt-hosts: <%= $ntfy::visitor_request_limit_exempt_hosts.to_json %>
 <% } -%>
 
 # Rate limiting: Hard daily limit of messages per visitor and day. The day is a rolling 24-hour
@@ -714,7 +714,7 @@ visitor-request-limit-exempt-hosts: "<%= $ntfy::visitor_request_limit_exempt_hos
 #
 # visitor-message-daily-limit: 0
 <% unless $ntfy::visitor_message_daily_limit.empty { -%>
-visitor-message-daily-limit: <%= $ntfy::visitor_message_daily_limit %>
+visitor-message-daily-limit: <%= $ntfy::visitor_message_daily_limit.to_json %>
 <% } -%>
 
 # Rate limiting: Allowed emails per visitor:
@@ -723,11 +723,11 @@ visitor-message-daily-limit: <%= $ntfy::visitor_message_daily_limit %>
 #
 # visitor-email-limit-burst: 16
 <% unless $ntfy::visitor_email_limit_burst.empty { -%>
-visitor-email-limit-burst: <%= $ntfy::visitor_email_limit_burst %>
+visitor-email-limit-burst: <%= $ntfy::visitor_email_limit_burst.to_json %>
 <% } -%>
 # visitor-email-limit-replenish: "1h"
 <% unless $ntfy::visitor_email_limit_replenish.empty { -%>
-visitor-email-limit-replenish: "<%= $ntfy::visitor_email_limit_replenish %>"
+visitor-email-limit-replenish: <%= $ntfy::visitor_email_limit_replenish.to_json %>
 <% } -%>
 
 # Rate limiting: Allowed new topic creations per visitor. A "creation" is when a request
@@ -738,11 +738,11 @@ visitor-email-limit-replenish: "<%= $ntfy::visitor_email_limit_replenish %>"
 #
 # visitor-topic-creation-limit-burst: 100
 <% unless $ntfy::visitor_topic_creation_limit_burst.empty { -%>
-visitor-topic-creation-limit-burst: <%= $ntfy::visitor_topic_creation_limit_burst %>
+visitor-topic-creation-limit-burst: <%= $ntfy::visitor_topic_creation_limit_burst.to_json %>
 <% } -%>
 # visitor-topic-creation-limit-replenish: "1m"
 <% unless $ntfy::visitor_topic_creation_limit_replenish.empty { -%>
-visitor-topic-creation-limit-replenish: "<%= $ntfy::visitor_topic_creation_limit_replenish %>"
+visitor-topic-creation-limit-replenish: <%= $ntfy::visitor_topic_creation_limit_replenish.to_json %>
 <% } -%>
 
 # Abuse ban-feed: Count HTTP response statuses per visitor and append abusive IPs to a file that
@@ -771,15 +771,15 @@ visitor-topic-creation-limit-replenish: "<%= $ntfy::visitor_topic_creation_limit
 #
 # ban-file: "/var/log/ntfy-ban.log"
 <% unless $ntfy::ban_file.empty { -%>
-ban-file: "<%= $ntfy::ban_file %>"
+ban-file: <%= $ntfy::ban_file.to_json %>
 <% } -%>
 # ban-window: "10m"
 <% unless $ntfy::ban_window.empty { -%>
-ban-window: "<%= $ntfy::ban_window %>"
+ban-window: <%= $ntfy::ban_window.to_json %>
 <% } -%>
 # ban-threshold: 100
 <% unless $ntfy::ban_threshold.empty { -%>
-ban-threshold: <%= $ntfy::ban_threshold %>
+ban-threshold: <%= $ntfy::ban_threshold.to_json %>
 <% } -%>
 # ban-weights:
 #   - "42909:2"      # auth-failure flood: bans at half the threshold
@@ -803,11 +803,11 @@ ban-weights:
 #
 # visitor-prefix-bits-ipv4: 32
 <% unless $ntfy::visitor_prefix_bits_ipv4.empty { -%>
-visitor-prefix-bits-ipv4: <%= $ntfy::visitor_prefix_bits_ipv4 %>
+visitor-prefix-bits-ipv4: <%= $ntfy::visitor_prefix_bits_ipv4.to_json %>
 <% } -%>
 # visitor-prefix-bits-ipv6: 64
 <% unless $ntfy::visitor_prefix_bits_ipv6.empty { -%>
-visitor-prefix-bits-ipv6: <%= $ntfy::visitor_prefix_bits_ipv6 %>
+visitor-prefix-bits-ipv6: <%= $ntfy::visitor_prefix_bits_ipv6.to_json %>
 <% } -%>
 
 # Rate limiting: Attachment size and bandwidth limits per visitor:
@@ -819,11 +819,11 @@ visitor-prefix-bits-ipv6: <%= $ntfy::visitor_prefix_bits_ipv6 %>
 #
 # visitor-attachment-total-size-limit: "100M"
 <% unless $ntfy::visitor_attachment_total_size_limit.empty { -%>
-visitor-attachment-total-size-limit: "<%= $ntfy::visitor_attachment_total_size_limit %>"
+visitor-attachment-total-size-limit: <%= $ntfy::visitor_attachment_total_size_limit.to_json %>
 <% } -%>
 # visitor-attachment-daily-bandwidth-limit: "500M"
 <% unless $ntfy::visitor_attachment_daily_bandwidth_limit.empty { -%>
-visitor-attachment-daily-bandwidth-limit: "<%= $ntfy::visitor_attachment_daily_bandwidth_limit %>"
+visitor-attachment-daily-bandwidth-limit: <%= $ntfy::visitor_attachment_daily_bandwidth_limit.to_json %>
 <% } -%>
 
 # Rate limiting: Enable subscriber-based rate limiting (mostly used for UnifiedPush)
@@ -840,7 +840,7 @@ visitor-attachment-daily-bandwidth-limit: "<%= $ntfy::visitor_attachment_daily_b
 #
 # visitor-subscriber-rate-limiting: false
 <% if $ntfy::visitor_subscriber_rate_limiting != undef { -%>
-visitor-subscriber-rate-limiting: <%= $ntfy::visitor_subscriber_rate_limiting %>
+visitor-subscriber-rate-limiting: <%= $ntfy::visitor_subscriber_rate_limiting.to_json %>
 <% } -%>
 
 # Payments integration via Stripe
@@ -856,15 +856,15 @@ visitor-subscriber-rate-limiting: <%= $ntfy::visitor_subscriber_rate_limiting %>
 #
 # stripe-secret-key:
 <% unless ntfy::unwrap($ntfy::stripe_secret_key).empty { -%>
-stripe-secret-key: <%= ntfy::unwrap($ntfy::stripe_secret_key) %>
+stripe-secret-key: <%= ntfy::unwrap($ntfy::stripe_secret_key).to_json %>
 <% } -%>
 # stripe-webhook-key:
 <% unless ntfy::unwrap($ntfy::stripe_webhook_key).empty { -%>
-stripe-webhook-key: <%= ntfy::unwrap($ntfy::stripe_webhook_key) %>
+stripe-webhook-key: <%= ntfy::unwrap($ntfy::stripe_webhook_key).to_json %>
 <% } -%>
 # billing-contact:
 <% unless $ntfy::billing_contact.empty { -%>
-billing-contact: <%= $ntfy::billing_contact %>
+billing-contact: <%= $ntfy::billing_contact.to_json %>
 <% } -%>
 
 # Metrics
@@ -880,11 +880,11 @@ billing-contact: <%= $ntfy::billing_contact %>
 #
 # enable-metrics: false
 <% if $ntfy::enable_metrics != undef { -%>
-enable-metrics: <%= $ntfy::enable_metrics %>
+enable-metrics: <%= $ntfy::enable_metrics.to_json %>
 <% } -%>
 # metrics-listen-http:
 <% unless $ntfy::metrics_listen_http.empty { -%>
-metrics-listen-http: <%= $ntfy::metrics_listen_http %>
+metrics-listen-http: <%= $ntfy::metrics_listen_http.to_json %>
 <% } -%>
 
 # Profiling
@@ -895,7 +895,7 @@ metrics-listen-http: <%= $ntfy::metrics_listen_http %>
 #
 # profile-listen-http:
 <% unless $ntfy::profile_listen_http.empty { -%>
-profile-listen-http: <%= $ntfy::profile_listen_http %>
+profile-listen-http: <%= $ntfy::profile_listen_http.to_json %>
 <% } -%>
 
 # Logging options
@@ -933,7 +933,7 @@ profile-listen-http: <%= $ntfy::profile_listen_http %>
 #
 # log-level: info
 <% unless $ntfy::log_level.empty { -%>
-log-level: <%= $ntfy::log_level %>
+log-level: <%= $ntfy::log_level.to_json %>
 <% } -%>
 # log-level-overrides:
 <% unless $ntfy::log_level_overrides.empty { -%>
@@ -944,9 +944,9 @@ log-level-overrides:
 <% } -%>
 # log-format: text
 <% unless $ntfy::log_format.empty { -%>
-log-format: <%= $ntfy::log_format %>
+log-format: <%= $ntfy::log_format.to_json %>
 <% } -%>
 # log-file:
 <% unless $ntfy::log_file.empty { -%>
-log-file: <%= $ntfy::log_file %>
+log-file: <%= $ntfy::log_file.to_json %>
 <% } -%>
