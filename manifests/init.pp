@@ -411,6 +411,12 @@ class ntfy (
     fail('upstream_base_url cannot be equal to base_url')
   }
 
+  # Without a user database ntfy silently ignores auth_default_access
+  $real_auth_file = $database_url ? {
+    undef   => pick($auth_file, "${lib_dir}/user.db"),
+    default => undef,
+  }
+
   class { 'ntfy::install':
     keyrings_dir        => $keyrings_dir,
     keyrings_file       => $keyrings_file,
