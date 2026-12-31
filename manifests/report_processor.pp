@@ -1,5 +1,20 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Configures the ntfy Puppet Server report processor (/etc/puppetlabs/puppet/ntfy.yaml)
+#
+# @param server_url
+#   ntfy server receiving the reports.
+# @param topic
+#   Target topic.
+# @param token
+#   API token.
+# @param statuses
+#   Run statuses that trigger a notification.
+# @param confdir
+#   Puppet configuration directory.
+# @param owner
+#   Owner of ntfy.yaml.
+# @param group
+#   Group of ntfy.yaml.
 class ntfy::report_processor (
   String                    $server_url = 'https://ntfy.yourdomain.com',
   String                    $topic      = 'puppet-alerts',

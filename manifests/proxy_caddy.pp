@@ -1,5 +1,12 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Installs Caddy and configures it as an automatic HTTPS reverse proxy for ntfy
+#
+# @param domain
+#   Public host name.
+# @param upstream
+#   ntfy backend as host:port.
+# @param email
+#   Contact address for Let's Encrypt.
 class ntfy::proxy_caddy (
   String $domain   = 'ntfy.yourdomain.com',
   String $upstream = '127.0.0.1:2586',

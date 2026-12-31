@@ -1,5 +1,20 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Configures Nginx as an HTTPS reverse proxy (via Certbot or custom SSL/TLS certificates)
+#
+# @param domain
+#   Public host name.
+# @param upstream
+#   ntfy backend as host:port.
+# @param use_certbot
+#   Obtain the certificate with certbot.
+# @param email
+#   Contact address for Let's Encrypt.
+# @param ssl_cert
+#   TLS certificate path (nginx: only without certbot).
+# @param ssl_key
+#   TLS key path (nginx: only without certbot).
+# @param client_max_body_size
+#   Maximum request body size.
 class ntfy::proxy_nginx (
   String           $domain               = 'ntfy.yourdomain.com',
   String           $upstream             = '127.0.0.1:2586',

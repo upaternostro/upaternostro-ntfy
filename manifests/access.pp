@@ -1,5 +1,18 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Manages topic ACL rules in ntfy
+#
+# @param user
+#   ntfy user name.
+# @param topic
+#   Target topic.
+# @param ensure
+#   Whether the object must exist.
+# @param permission
+#   Access level.
+# @param os_user
+#   System user running ntfy.
+# @param ntfy_command
+#   Path of the ntfy CLI.
 define ntfy::access (
   String                                                $user,
   String                                                $topic,

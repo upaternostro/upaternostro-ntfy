@@ -1,5 +1,18 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Creates or removes an API access token via the ntfy CLI
+#
+# @param user
+#   ntfy user name.
+# @param ensure
+#   Whether the object must exist.
+# @param label
+#   Token label, used to identify it.
+# @param expires
+#   Token lifetime, e.g. 90d.
+# @param os_user
+#   System user running ntfy.
+# @param ntfy_command
+#   Path of the ntfy CLI.
 define ntfy::token (
   String                    $user,
   Enum['present', 'absent'] $ensure       = 'present',

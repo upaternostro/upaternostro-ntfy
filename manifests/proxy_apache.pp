@@ -1,5 +1,16 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Configures Apache2 as an HTTPS reverse proxy with custom SSL/TLS certificates
+#
+# @param domain
+#   Public host name.
+# @param upstream
+#   ntfy backend as host:port.
+# @param ssl_cert
+#   TLS certificate path (nginx: only without certbot).
+# @param ssl_key
+#   TLS key path (nginx: only without certbot).
+# @param ssl_chain
+#   Intermediate CA chain file.
 class ntfy::proxy_apache (
   String                     $domain    = 'ntfy.yourdomain.com',
   String                     $upstream  = '127.0.0.1:2586',

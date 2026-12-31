@@ -1,47 +1,255 @@
-# Class: ntfy
-# ===========================
-#
-# Main class to install, configure, and manage an ntfy server.
-#
-# Parameters
-# ----------
-#
-# Document parameters here.
-#
-# * `sample parameter`
-# Explanation of what this parameter affects and what it defaults to.
-# e.g. "Specify one or more upstream ntp servers as an array."
-#
-# Variables
-# ----------
-#
-# Here you should define a list of variables that this module would require.
-#
-# * `sample variable`
-#  Explanation of how this variable affects the function of this class and if
-#  it has a default. e.g. "The parameter enc_ntp_servers must be set by the
-#  External Node Classifier as a comma separated list of hostnames." (Note,
-#  global variables should be avoided in favor of class parameters as
-#  of Puppet 2.6.)
-#
-# Examples
-# --------
-#
-# @example
-#    class { 'ntfy':
-#      servers => [ 'pool.ntp.org', 'ntp.local.company.com' ],
-#    }
-#
-# Authors
-# -------
-#
-# Ugo Paternostro <ugo@paternostro.org>
-#
-# Copyright
-# ---------
-#
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
-## @summary Main class to install, configure, and manage an ntfy server
+# @summary Default values for the module
+#
+# Parameters left undef are omitted from server.yml, so ntfy applies its own default.
+# Semantics and formats: https://ntfy.sh/docs/config/
+#
+# @param keyrings_dir
+#   Directory holding APT keyrings.
+# @param keyrings_file
+#   Path of the ntfy APT keyring.
+# @param keyring_source
+#   URL of the ntfy APT signing key.
+# @param apt_list_file
+#   Path of the ntfy APT source list.
+# @param apt_update_command
+#   Command refreshing the APT index.
+# @param package_name
+#   Name of the ntfy package.
+# @param cache_dir
+#   Cache directory managed by the module.
+# @param lib_dir
+#   Data directory; also holds the default user database.
+# @param os_user
+#   System user running ntfy.
+# @param os_group
+#   System group running ntfy.
+# @param config_file
+#   Path of server.yml.
+# @param root_user
+#   Owner of server.yml.
+# @param package_version
+#   Selects the server.yml template (templates/server_<version>.yml.epp); it does not pin the package.
+# @param service_name
+#   Name of the systemd service.
+# @param service_ensure
+#   Desired service state.
+# @param service_enable
+#   Whether the service starts at boot.
+# @param base_url
+#   Public URL of the server.
+# @param listen_http
+#   HTTP listen address ([ip]:port), "-" to disable.
+# @param listen_https
+#   HTTPS listen address.
+# @param listen_unix
+#   Unix socket path.
+# @param listen_unix_mode
+#   Unix socket permissions.
+# @param key_file
+#   TLS private key for listen_https.
+# @param cert_file
+#   TLS certificate for listen_https.
+# @param firebase_key_file
+#   Firebase Cloud Messaging key file.
+# @param experimental_firebase_limit
+#   Rate limit for messages sent to Firebase.
+# @param experimental_firebase_default_delivery
+#   Firebase delivery mode for newly registered apps.
+# @param database_url
+#   PostgreSQL URL, replacing the SQLite files.
+# @param database_replica_url
+#   PostgreSQL read replica URLs (database-replica-urls).
+# @param cluster_listen
+#   Cluster fan-out listen address; enables clustering.
+# @param cluster_node_id
+#   Unique node identifier.
+# @param cluster_advertise_url
+#   URL peers use to reach this node.
+# @param cluster_secret
+#   Shared secret between nodes.
+# @param cluster_batch_linger
+#   Maximum wait to batch fan-out messages.
+# @param cluster_role
+#   Node role: active or passive.
+# @param cluster_drain_delay
+#   Delay before draining on shutdown.
+# @param cluster_drain_duration
+#   Time over which subscribers are disconnected.
+# @param cache_file
+#   SQLite message cache (in memory if unset).
+# @param cache_duration
+#   How long messages are cached.
+# @param cache_startup_queries
+#   SQL run when the cache is opened.
+# @param cache_batch_size
+#   Messages per asynchronous write batch.
+# @param cache_batch_timeout
+#   Maximum wait before writing a batch.
+# @param auth_file
+#   SQLite user database; defaults to <lib_dir>/user.db unless database_url is set.
+# @param auth_startup_queries
+#   SQL run when the user database is opened.
+# @param auth_users
+#   Users provisioned in server.yml: {name => {password_hash, role}}.
+# @param auth_access
+#   ACLs provisioned in server.yml: {user => {topic_pattern, access}} or an array of those.
+# @param auth_tokens
+#   Tokens provisioned in server.yml: {user => {token, label}} or an array of those; the user must be in auth_users.
+# @param auth_access_cache
+#   Cache the ACL table in memory.
+# @param behind_proxy
+#   Read the client address from the proxy header.
+# @param proxy_forwarded_header
+#   Header carrying the client address.
+# @param proxy_trusted_hosts
+#   Proxy addresses stripped from that header.
+# @param attachment_cache_dir
+#   Attachment directory or S3 URL.
+# @param attachment_total_size_limit
+#   Total size of the attachment cache.
+# @param attachment_file_size_limit
+#   Maximum size of one attachment.
+# @param attachment_expiry_duration
+#   How long attachments are kept.
+# @param template_dir
+#   Directory of message templates.
+# @param smtp_sender_addr
+#   Outgoing SMTP server (host:port).
+# @param smtp_sender_from
+#   Sender address.
+# @param smtp_sender_user
+#   SMTP user.
+# @param smtp_sender_pass
+#   SMTP password.
+# @param smtp_sender_verify
+#   Require verified email recipients.
+# @param smtp_server_listen
+#   Listen address for incoming email.
+# @param smtp_server_domain
+#   Domain for incoming email.
+# @param smtp_server_addr_prefix
+#   Required prefix for incoming addresses.
+# @param web_push_public_key
+#   VAPID public key.
+# @param web_push_private_key
+#   VAPID private key.
+# @param web_push_file
+#   Web push subscription database.
+# @param web_push_email_address
+#   Contact address sent to push providers.
+# @param web_push_startup_queries
+#   SQL run when the web push database is opened.
+# @param web_push_expiry_warning_duration
+#   Inactivity before warning a subscription.
+# @param web_push_expiry_duration
+#   Inactivity before expiring a subscription.
+# @param twilio_account
+#   Twilio account SID.
+# @param twilio_auth_token
+#   Twilio auth token.
+# @param twilio_phone_number
+#   Outgoing phone number.
+# @param twilio_verify_service
+#   Twilio Verify service SID.
+# @param twilio_call_format
+#   Custom TwiML for calls.
+# @param keepalive_interval
+#   Interval between keepalive messages.
+# @param manager_interval
+#   Interval between pruning runs.
+# @param disallowed_topics
+#   Additional reserved topic names.
+# @param web_root
+#   Web app path, or "disable".
+# @param enable_signup
+#   Allow self sign-up.
+# @param require_login
+#   Require login to use the web app.
+# @param enable_login
+#   Allow login.
+# @param enable_reservations
+#   Allow topic reservations.
+# @param terms_url
+#   Terms of service URL.
+# @param privacy_url
+#   Privacy policy URL.
+# @param legal_notice_url
+#   Legal notice URL.
+# @param upstream_base_url
+#   Upstream server for iOS push.
+# @param upstream_access_token
+#   Token for the upstream server.
+# @param message_size_limit
+#   Maximum message body size.
+# @param message_delay_limit
+#   Maximum scheduled delay.
+# @param global_topic_limit
+#   Maximum number of topics.
+# @param visitor_subscription_limit
+#   Subscriptions per visitor.
+# @param visitor_request_limit_burst
+#   Request bucket size per visitor.
+# @param visitor_request_limit_replenish
+#   Request bucket refill interval.
+# @param visitor_request_limit_exempt_hosts
+#   Hosts exempt from request limits.
+# @param visitor_message_daily_limit
+#   Messages per visitor per day.
+# @param visitor_email_limit_burst
+#   Email bucket size per visitor.
+# @param visitor_email_limit_replenish
+#   Email bucket refill interval.
+# @param visitor_topic_creation_limit_burst
+#   New topic bucket size per visitor.
+# @param visitor_topic_creation_limit_replenish
+#   New topic bucket refill interval.
+# @param ban_file
+#   File receiving abusive IPs, for fail2ban.
+# @param ban_window
+#   Window over which strikes are counted.
+# @param ban_threshold
+#   Strikes before a ban.
+# @param ban_weights
+#   Strike weight per error code.
+# @param visitor_prefix_bits_ipv4
+#   IPv4 prefix length for rate limiting.
+# @param visitor_prefix_bits_ipv6
+#   IPv6 prefix length for rate limiting.
+# @param visitor_attachment_total_size_limit
+#   Attachment storage per visitor.
+# @param visitor_attachment_daily_bandwidth_limit
+#   Daily bandwidth per visitor.
+# @param visitor_subscriber_rate_limiting
+#   Charge UnifiedPush messages to the subscriber.
+# @param stripe_secret_key
+#   Stripe API key.
+# @param stripe_webhook_key
+#   Stripe webhook key.
+# @param billing_contact
+#   Contact for billing questions.
+# @param enable_metrics
+#   Expose /metrics.
+# @param metrics_listen_http
+#   Dedicated metrics listen address.
+# @param profile_listen_http
+#   pprof listen address.
+# @param log_level
+#   Log level.
+# @param log_level_overrides
+#   Conditional log level rules.
+# @param log_format
+#   Log format: text or json.
+# @param log_file
+#   Log file (stderr if unset).
+# @param tiers
+#   ntfy::tier resources, keyed by tier code.
+# @param users
+#   ntfy::user resources to create through the CLI.
+# @param access_rules
+#   ntfy::access resources.
+# @param tokens
+#   ntfy::token resources.
 class ntfy (
   # Install parameters
   String                $keyrings_dir                             = $ntfy::params::keyrings_dir,

@@ -1,5 +1,18 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Manages a user in the ntfy SQLite database
+#
+# @param ensure
+#   Whether the object must exist.
+# @param password
+#   Password, required when creating; later changes are not applied.
+# @param role
+#   User role. Changed on existing users too; promoting to admin drops their ACLs.
+# @param tier
+#   Tier code to assign, "-" to remove it; unmanaged if undef.
+# @param os_user
+#   System user running ntfy.
+# @param ntfy_command
+#   Path of the ntfy CLI.
 define ntfy::user (
   Enum['present', 'absent']                   $ensure       = 'present',
   Optional[Sensitive[String]]                 $password     = undef,

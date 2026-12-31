@@ -1,5 +1,18 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 # @summary Configures the official APT repository and installs the ntfy package
+#
+# @param keyrings_dir
+#   Directory holding APT keyrings.
+# @param keyrings_file
+#   Path of the ntfy APT keyring.
+# @param keyring_source
+#   URL of the ntfy APT signing key.
+# @param apt_list_file
+#   Path of the ntfy APT source list.
+# @param apt_update_command
+#   Command refreshing the APT index.
+# @param package_name
+#   Name of the ntfy package.
 class ntfy::install (
   String  $keyrings_dir       = $ntfy::params::keyrings_dir,
   String  $keyrings_file      = $ntfy::params::keyrings_file,
