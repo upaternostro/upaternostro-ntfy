@@ -1,6 +1,6 @@
 # upaternostro-ntfy
 
-[![Puppet CI](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/ci.yml/badge.svg)](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/ci.yml)
+[![CI](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/ci.yml/badge.svg)](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/ci.yml)
 [![Release](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/release.yml/badge.svg)](https://github.com/upaternostro/upaternostro-ntfy/actions/workflows/release.yml)
 [![License](https://img.shields.io/badge/License-EUPL-1.2-blue.svg)](https://opensource.org/licenses/EUPL-1.2)
 
@@ -42,8 +42,8 @@ Puppet module to install, configure, and declaratively manage a self-hosted **[n
 ## Requirements
 
 * **Operating System**: Debian 11 (Bullseye), Debian 12 (Bookworm), or Debian 13 (Trixie).
-* **Puppet**: Puppet 5.x or 8.x.
-* **Dependencies**: `puppetlabs/stdlib` (`>= 1.0.0`).
+* **Puppet**: Puppet 5.5 (tested with 5.5.22).
+* **Dependencies**: `puppetlabs/stdlib` (`>= 4.25.0`).
 
 ---
 
@@ -103,7 +103,14 @@ class { 'ntfy':
     },
   },
 
-  # Approach 1: Declarative tokens in server.yml (format: tk_ + 29 lowercase alphanumeric chars)
+  # Approach 1: Declarative tokens in server.yml (format: tk_ + 29 lowercase alphanumeric chars).
+  # The user must be provisioned in auth_users too, not in "users".
+  auth_users => {
+    'puppet_bot' => {
+      password_hash => Sensitive('<output of: ntfy user hash>'),
+      role          => 'user',
+    },
+  },
   auth_tokens => {
     'puppet_bot' => {
       token => Sensitive('tk_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o'),
@@ -169,7 +176,7 @@ class { 'ntfy::proxy_apache':
 Configures Nginx with WebSocket upgrade headers and disabled proxy buffering. Supports either automated Let's Encrypt certificates via Certbot (`use_certbot => true`) or your own existing SSL/TLS certificates (`use_certbot => false`):
 
 ```puppet
-# Option A: Automated Let's Encrypt certificate via Certbot
+# Option A: Automated Let's Encrypt certificate via Certbot (certonly; Puppet owns the site file)
 class { 'ntfy::proxy_nginx':
   domain      => 'ntfy.yourdomain.com',
   upstream    => '127.0.0.1:2586',
@@ -265,13 +272,19 @@ ntfy::proxy_apache::ssl_key: '/etc/ssl/private/ntfy.yourdomain.com.key'
 
 ### Running Tests Locally
 
-This repository includes a **GitHub Actions** CI workflow (`.github/workflows/ci.yml`) that runs syntax validation, `puppet-lint`, `metadata-json-lint`, and `rspec-puppet` catalog compilation tests across **Puppet 7** and **Puppet 8** on every push and pull request.
+GitHub Actions runs these checks on every push and pull request. Use Ruby 2.5 or 2.6 for Puppet 5.5:
 
 ```bash
 bundle install
 bundle exec rake validate
 bundle exec rake lint
 bundle exec rake spec
+```
+
+To execute tests on development machine, use `podman` to spawn a container:
+
+```bash
+podman run --rm -v "$PWD":/module:Z -v ntfy-gems:/usr/local/bundle -w /module docker.io/library/ruby:2.5-buster bash -c 'bundle install && bundle exec rake test'
 ```
 
 ### Automated Puppet Forge Release
@@ -291,61 +304,12 @@ git push origin v1.1.0
 
 ## Parameter Reference
 
-### Class `ntfy`
+Passwords, tokens and keys accept `Sensitive` values. This keeps them out of logs and reports, not out of the compiled catalog.
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `base_url` | `String` | `"http://${facts['networking']['fqdn']}"` | Public URL of the ntfy instance. |
-| `listen_http` | `String` | `':80'` | Listen address and port for the ntfy daemon. |
-| `behind_proxy` | `Boolean` | `false` | Set to `true` when running behind Apache, Nginx, or Caddy. |
-| `cache_file` | `String` | `'/var/cache/ntfy/cache.db'` | Path to the SQLite message cache database. |
-| `cache_duration` | `String` | `'12h'` | Duration for which messages are cached on disk. |
-| `attachment_dir` | `String` | `'/var/cache/ntfy/attachments'` | Directory used to store temporary file attachments. |
-| `auth_file` | `String` | `'/var/lib/ntfy/user.db'` | Path to the SQLite database storing users and ACLs. |
-| `auth_default_access` | `String` | `'deny-all'` | Default access policy (`read-write`, `read-only`, `write-only`, `deny-all`). |
-| `users` | `Hash` | `{}` | Hash of `ntfy::user` resources to manage. |
-| `access_rules` | `Hash` | `{}` | Hash of `ntfy::access` ACL rules to apply. |
-| `auth_tokens` | `Hash` | `{}` | Hash of static tokens written to `server.yml`. |
-| `tokens` | `Hash` | `{}` | Hash of `ntfy::token` resources managed via CLI. |
+Every parameter is documented with `@param` in the manifests. Generate the HTML or Markdown reference with [puppet-strings](https://github.com/puppetlabs/puppet-strings):
 
-### Class `ntfy::proxy_apache`
+```bash
+puppet strings generate --format markdown --out REFERENCE.md
+```
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `domain` | `String` | `'ntfy.yourdomain.com'` | Apache VirtualHost `ServerName`. |
-| `upstream` | `String` | `'127.0.0.1:2586'` | Local address and port of the ntfy backend service. |
-| `ssl_cert` | `Stdlib::Unixpath` | `'/etc/ssl/certs/ntfy.yourdomain.com.crt'` | Path to the SSL certificate (or fullchain) file. |
-| `ssl_key` | `Stdlib::Unixpath` | `'/etc/ssl/private/ntfy.yourdomain.com.key'` | Path to the SSL private key file. |
-| `ssl_chain` | `Optional[Stdlib::Unixpath]` | `undef` | Optional path to the intermediate CA chain file. |
-
-### Class `ntfy::proxy_nginx`
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `domain` | `String` | `'ntfy.yourdomain.com'` | Nginx `server_name`. |
-| `upstream` | `String` | `'127.0.0.1:2586'` | Local address and port of the ntfy backend service. |
-| `use_certbot` | `Boolean` | `true` | Whether to install Certbot and automatically obtain a Let's Encrypt certificate. |
-| `email` | `String` | `'admin@yourdomain.com'` | Contact email used for Let's Encrypt registration (when `use_certbot => true`). |
-| `ssl_cert` | `Stdlib::Unixpath` | `'/etc/ssl/certs/ntfy.yourdomain.com.crt'` | Path to custom SSL certificate (used when `use_certbot => false`). |
-| `ssl_key` | `Stdlib::Unixpath` | `'/etc/ssl/private/ntfy.yourdomain.com.key'` | Path to custom SSL private key (used when `use_certbot => false`). |
-| `client_max_body_size` | `String` | `'15M'` | Maximum allowed request body size for attachments. |
-
-### Class `ntfy::proxy_caddy`
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `domain` | `String` | `'ntfy.yourdomain.com'` | Domain name configured in `/etc/caddy/Caddyfile`. |
-| `upstream` | `String` | `'127.0.0.1:2586'` | Local address and port of the ntfy backend service. |
-| `email` | `String` | `'admin@yourdomain.com'` | Contact email used for ACME / Let's Encrypt certificate management. |
-
-### Class `ntfy::report_processor`
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `server_url` | `String` | `'https://ntfy.yourdomain.com'` | Base URL of your ntfy server. |
-| `topic` | `String` | `'puppet-alerts'` | Target ntfy topic for Puppet run notifications. |
-| `token` | `Optional[Sensitive[String]]` | `undef` | Optional Bearer access token (`tk_...`) for authenticated topics. |
-| `statuses` | `Array[String]` | `['failed']` | List of Puppet run statuses that trigger a notification (`failed`, `changed`, `unchanged`). |
-| `confdir` | `Stdlib::Unixpath` | `'/etc/puppetlabs/puppet'` | Puppet Server configuration directory where `ntfy.yaml` is written. |
-| `owner` | `String` | `'puppet'` | File owner of `ntfy.yaml`. |
-| `group` | `String` | `'puppet'` | File group of `ntfy.yaml`. |
+Server options left unset are omitted from `server.yml`; see the [ntfy configuration reference](https://ntfy.sh/docs/config/) for their defaults and formats.

@@ -29,7 +29,7 @@ base-url: <%= $ntfy::base_url %>
 #
 # listen-http: ":80"
 <% unless $ntfy::listen_http.empty { -%>
-listen-http: <%= $ntfy::listen_http %>
+listen-http: "<%= $ntfy::listen_http %>"
 <% } -%>
 # listen-https:
 <% unless $ntfy::listen_https.empty { -%>
@@ -82,7 +82,7 @@ firebase-key-file: <%= $ntfy::firebase_key_file %>
 #
 # experimental-firebase-limit: "visitor-burst=5,visitor-refill=1m,topic-burst=10,topic-refill=6m"
 <% unless $ntfy::experimental_firebase_limit.empty { -%>
-experimental-firebase-limit: <%= $ntfy::experimental_firebase_limit %>
+experimental-firebase-limit: "<%= $ntfy::experimental_firebase_limit %>"
 <% } -%>
 
 # If "database-url" is set, ntfy will use PostgreSQL for all database-backed stores (message cache,
@@ -107,8 +107,8 @@ experimental-firebase-limit: <%= $ntfy::experimental_firebase_limit %>
 #   database-url: "postgres://user:pass@host:5432/ntfy?sslmode=require&pool_max_conns=50"
 #
 # database-url: <connection-string>
-<% unless $ntfy::database_url.empty { -%>
-database-url: <%= $ntfy::database_url %>
+<% unless ntfy::unwrap($ntfy::database_url).empty { -%>
+database-url: "<%= ntfy::unwrap($ntfy::database_url) %>"
 <% } -%>
 
 # Optional PostgreSQL read replicas, used for read queries to take load off the primary. Requires
@@ -120,7 +120,7 @@ database-url: <%= $ntfy::database_url %>
 <% unless $ntfy::database_replica_url.empty { -%>
 database-replica-urls:
 <% $ntfy::database_replica_url.each |String $url| { -%>
-  - "<%= $url %>"
+  - <%= ntfy::unwrap($url) %>
 <% } -%>
 <% } -%>
 
@@ -278,8 +278,8 @@ cache-batch-timeout: "<%= $ntfy::cache_batch_timeout %>"
 #   ntfy user and group by running: chown ntfy:ntfy <filename>.
 #
 # auth-file: <filename>
-<% unless $ntfy::auth_file.empty { -%>
-auth-file: "<%= $ntfy::auth_file %>"
+<% unless $ntfy::real_auth_file.empty { -%>
+auth-file: <%= $ntfy::real_auth_file %>
 <% } -%>
 # auth-default-access: "read-write"
 <% unless $ntfy::auth_default_access.empty { -%>
@@ -287,32 +287,39 @@ auth-default-access: "<%= $ntfy::auth_default_access %>"
 <% } -%>
 # auth-startup-queries:
 <% unless $ntfy::auth_startup_queries.empty { -%>
-auth-startup-queries: "<%= $ntfy::auth_startup_queries %>"
+auth-startup-queries: <%= $ntfy::auth_startup_queries %>
 <% } -%>
 # auth-users:
 <% unless $ntfy::auth_users.empty { -%>
 auth-users:
 <% $ntfy::auth_users.each |String $user, Hash $data| { -%>
-  - "<%= $user %>:<%= $data['password_hash'].unwrap %>:<%= $data['role'] %>"
+<% $hash = $data['password_hash'] ? { Sensitive => $data['password_hash'].unwrap, default => $data['password_hash'] } -%>
+  - <%= "${user}:${hash}:${pick($data['role'], 'user')}" %>
 <% } -%>
 <% } -%>
 # auth-access:
 <% unless $ntfy::auth_access.empty { -%>
 auth-access:
-<% $ntfy::auth_access.each |String $user, Hash $data| { -%>
-  - "<%= $user %>:<%= $data['topic_pattern'].unwrap %>:<%= $data['access'] %>"
+<% $ntfy::auth_access.each |$user, $rules| { -%>
+<% [$rules].flatten.each |$rule| { -%>
+  - <%= "${user}:${rule['topic_pattern']}:${rule['access']}" %>
+<% } -%>
 <% } -%>
 <% } -%>
 # auth-tokens:
 <% unless $ntfy::auth_tokens.empty { -%>
 auth-tokens:
-<% $ntfy::auth_tokens.each |String $user, Hash $data| { -%>
-  - "<%= $user %>:<%= $data['token'].unwrap %><% if $data['label'].empty { -%>:<%= $data['label'] %><% } -%>"
+<% $ntfy::auth_tokens.each |$user, $tokens| { -%>
+<% [$tokens].flatten.each |$entry| { -%>
+<% $value = $entry['token'] ? { Sensitive => $entry['token'].unwrap, default => $entry['token'] } -%>
+<% $suffix = $entry['label'] ? { undef => '', default => ":${entry['label']}" } -%>
+  - <%= "${user}:${value}${suffix}" %>
+<% } -%>
 <% } -%>
 <% } -%>
 # auth-access-cache: false
 <% if $ntfy::auth_access_cache != undef { -%>
-auth-access-cache: "<%= $ntfy::auth_access_cache %>"
+auth-access-cache: <%= $ntfy::auth_access_cache %>
 <% } -%>
 
 # If set, the X-Forwarded-For header (or whatever is configured in proxy-forwarded-header) is used to determine
@@ -416,8 +423,8 @@ smtp-sender-from: <%= $ntfy::smtp_sender_from %>
 smtp-sender-user: <%= $ntfy::smtp_sender_user %>
 <% } -%>
 # smtp-sender-pass:
-<% unless $ntfy::smtp_sender_pass.empty { -%>
-smtp-sender-pass: <%= $ntfy::smtp_sender_pass %>
+<% unless ntfy::unwrap($ntfy::smtp_sender_pass).empty { -%>
+smtp-sender-pass: <%= ntfy::unwrap($ntfy::smtp_sender_pass) %>
 <% } -%>
 # smtp-sender-verify: false
 <% if $ntfy::smtp_sender_verify != undef { -%>
@@ -469,8 +476,8 @@ smtp-server-addr-prefix: <%= $ntfy::smtp_server_addr_prefix %>
 web-push-public-key: <%= $ntfy::web_push_public_key %>
 <% } -%>
 # web-push-private-key:
-<% unless $ntfy::web_push_private_key.empty { -%>
-web-push-private-key: <%= $ntfy::web_push_private_key %>
+<% unless ntfy::unwrap($ntfy::web_push_private_key).empty { -%>
+web-push-private-key: <%= ntfy::unwrap($ntfy::web_push_private_key) %>
 <% } -%>
 # web-push-file:
 <% unless $ntfy::web_push_file.empty { -%>
@@ -506,8 +513,8 @@ web-push-expiry-duration: "<%= $ntfy::web_push_expiry_duration %>"
 twilio-account: <%= $ntfy::twilio_account %>
 <% } -%>
 # twilio-auth-token:
-<% unless $ntfy::twilio_auth_token.empty { -%>
-twilio-auth-token: <%= $ntfy::twilio_auth_token %>
+<% unless ntfy::unwrap($ntfy::twilio_auth_token).empty { -%>
+twilio-auth-token: <%= ntfy::unwrap($ntfy::twilio_auth_token) %>
 <% } -%>
 # twilio-phone-number:
 <% unless $ntfy::twilio_phone_number.empty { -%>
@@ -612,8 +619,8 @@ enable-reservations: <%= $ntfy::enable_reservations %>
 upstream-base-url: <%= $ntfy::upstream_base_url %>
 <% } -%>
 # upstream-access-token:
-<% unless $ntfy::upstream_access_token.empty { -%>
-upstream-access-token: <%= $ntfy::upstream_access_token %>
+<% unless ntfy::unwrap($ntfy::upstream_access_token).empty { -%>
+upstream-access-token: <%= ntfy::unwrap($ntfy::upstream_access_token) %>
 <% } -%>
 
 # Configures message-specific limits
@@ -814,12 +821,12 @@ visitor-subscriber-rate-limiting: <%= $ntfy::visitor_subscriber_rate_limiting %>
 #   out with billing questions. If unset, nothing will be displayed.
 #
 # stripe-secret-key:
-<% unless $ntfy::stripe_secret_key.empty { -%>
-stripe-secret-key: <%= $ntfy::stripe_secret_key %>
+<% unless ntfy::unwrap($ntfy::stripe_secret_key).empty { -%>
+stripe-secret-key: <%= ntfy::unwrap($ntfy::stripe_secret_key) %>
 <% } -%>
 # stripe-webhook-key:
-<% unless $ntfy::stripe_webhook_key.empty { -%>
-stripe-webhook-key: <%= $ntfy::stripe_webhook_key %>
+<% unless ntfy::unwrap($ntfy::stripe_webhook_key).empty { -%>
+stripe-webhook-key: <%= ntfy::unwrap($ntfy::stripe_webhook_key) %>
 <% } -%>
 # billing-contact:
 <% unless $ntfy::billing_contact.empty { -%>

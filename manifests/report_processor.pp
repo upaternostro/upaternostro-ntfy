@@ -38,11 +38,11 @@ class ntfy::report_processor (
     owner   => $owner,
     group   => $group,
     mode    => '0640',
-    content => "# Managed by Puppet - Do not edit manually
+    content => Sensitive("# Managed by Puppet - Do not edit manually
 server_url: '${server_url}'
 topic: '${topic}'
 ${token_line}statuses:
 ${statuses_yaml}
-",
+"),
   }
 }
