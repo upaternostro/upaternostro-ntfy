@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-lint:
+    name: Validate, Lint & Spec Tests (Puppet ${{ matrix.puppet_version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby_version: '2.5'
+            puppet_version: '~> 5.5'
+          - ruby_version: '3.1'
+            puppet_version: '~> 7.0'
+          - ruby_version: '3.2'
+            puppet_version: '~> 8.0'
+
+    env:
+      PUPPET_GEM_VERSION: ${{ matrix.puppet_version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby_version }}
+          bundler-cache: true
+
+      - name: Install Ruby gems
+        run: bundle install --jobs 4 --retry 3
+
+      - name: Validate syntax (manifests, templates, metadata.json)
+        run: bundle exec rake validate
+
+      - name: Run puppet-lint
+        run: bundle exec rake lint
+
+      - name: Run puppet-metadata lint
+        run: bundle exec rake metadata_lint
+
+      - name: Run rspec-puppet unit tests
+        run: bundle exec rake spec
