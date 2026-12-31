@@ -172,6 +172,10 @@
 #   Allow topic reservations.
 # @param terms_url
 #   Terms of service URL.
+# @param terms_last_updated
+#   Date (YYYY-MM-DD) or RFC 3339 time the terms last changed; needs terms_url. ntfy 2.41.0+.
+# @param terms_accept_deadline
+#   After it, users who did not accept the terms are blocked. ntfy 2.41.0+.
 # @param privacy_url
 #   Privacy policy URL.
 # @param legal_notice_url
@@ -346,6 +350,8 @@ class ntfy (
   Optional[Boolean]     $enable_login                                 = undef,
   Optional[Boolean]     $enable_reservations                          = undef,
   Optional[String]      $terms_url                                    = undef,
+  Optional[String]      $terms_last_updated                           = undef,
+  Optional[String]      $terms_accept_deadline                        = undef,
   Optional[String]      $privacy_url                                  = undef,
   Optional[String]      $legal_notice_url                             = undef,
   Optional[String]      $upstream_base_url                            = undef,

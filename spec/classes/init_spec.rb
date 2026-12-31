@@ -11,6 +11,12 @@ describe 'ntfy' do
   it { expect(rendered['auth-file']).to eq('/var/lib/ntfy/user.db') }
   it { expect(rendered['base-url']).to eq('http://node.example.org') }
 
+  context 'with terms of service dates' do
+    let(:params) { { 'terms_url' => 'https://example.org/t', 'terms_last_updated' => '2026-12-24' } }
+
+    it { expect(rendered).to include('terms-last-updated' => '2026-12-24') }
+  end
+
   context 'with a database' do
     let(:params) { { 'database_url' => 'postgres://u:p@db/ntfy' } }
 

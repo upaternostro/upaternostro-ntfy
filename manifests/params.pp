@@ -18,7 +18,7 @@ class ntfy::params {
       $os_group             = 'ntfy'
       $config_file          = '/etc/ntfy/server.yml'
       $root_user            = 'root'
-      $package_version      = '2.40.0'
+      $package_version      = '2.41.0'
       # service.pp parameters
       $service_name         = 'ntfy'
       $service_ensure       = 'running'
