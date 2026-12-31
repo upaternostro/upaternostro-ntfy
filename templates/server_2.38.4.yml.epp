@@ -164,36 +164,36 @@ database-replica-urls:
 # make sure that listener is reachable only from the private network (firewall/VPC rules).
 #
 # experimental-cluster-listen: <ip:port>
-<% unless $ntfy::experimental_cluster_listen.empty { -%>
-experimental-cluster-listen: <%= $ntfy::experimental_cluster_listen.to_json %>
+<% unless $ntfy::cluster_listen.empty { -%>
+experimental-cluster-listen: <%= $ntfy::cluster_listen.to_json %>
 <% } -%>
 # experimental-cluster-node-id: <hostname>
-<% unless $ntfy::experimental_cluster_node_id.empty { -%>
-experimental-cluster-node-id: <%= $ntfy::experimental_cluster_node_id.to_json %>
+<% unless $ntfy::cluster_node_id.empty { -%>
+experimental-cluster-node-id: <%= $ntfy::cluster_node_id.to_json %>
 <% } -%>
 # experimental-cluster-advertise-url: "http://<ip:port>"
-<% unless $ntfy::experimental_cluster_advertise_url.empty { -%>
-experimental-cluster-advertise-url: <%= $ntfy::experimental_cluster_advertise_url.to_json %>
+<% unless $ntfy::cluster_advertise_url.empty { -%>
+experimental-cluster-advertise-url: <%= $ntfy::cluster_advertise_url.to_json %>
 <% } -%>
 # experimental-cluster-secret: <secret>
-<% unless $ntfy::experimental_cluster_secret.empty { -%>
-experimental-cluster-secret: <%= $ntfy::experimental_cluster_secret.to_json %>
+<% unless $ntfy::cluster_secret.empty { -%>
+experimental-cluster-secret: <%= $ntfy::cluster_secret.to_json %>
 <% } -%>
 # experimental-cluster-batch-linger: 500ms
-<% unless $ntfy::experimental_cluster_batch_linger.empty { -%>
-experimental-cluster-batch-linger: <%= $ntfy::experimental_cluster_batch_linger.to_json %>
+<% unless $ntfy::cluster_batch_linger.empty { -%>
+experimental-cluster-batch-linger: <%= $ntfy::cluster_batch_linger.to_json %>
 <% } -%>
 # experimental-cluster-role: active
-<% unless $ntfy::experimental_cluster_role.empty { -%>
-experimental-cluster-role: <%= $ntfy::experimental_cluster_role.to_json %>
+<% unless $ntfy::cluster_role.empty { -%>
+experimental-cluster-role: <%= $ntfy::cluster_role.to_json %>
 <% } -%>
 # experimental-cluster-drain-delay: 15s
-<% unless $ntfy::experimental_cluster_drain_delay.empty { -%>
-experimental-cluster-drain-delay: <%= $ntfy::experimental_cluster_drain_delay.to_json %>
+<% unless $ntfy::cluster_drain_delay.empty { -%>
+experimental-cluster-drain-delay: <%= $ntfy::cluster_drain_delay.to_json %>
 <% } -%>
 # experimental-cluster-drain-duration: 1m
-<% unless $ntfy::experimental_cluster_drain_duration.empty { -%>
-experimental-cluster-drain-duration: <%= $ntfy::experimental_cluster_drain_duration.to_json %>
+<% unless $ntfy::cluster_drain_duration.empty { -%>
+experimental-cluster-drain-duration: <%= $ntfy::cluster_drain_duration.to_json %>
 <% } -%>
 
 # If "cache-file" is set, messages are cached in a local SQLite database instead of only in-memory.
