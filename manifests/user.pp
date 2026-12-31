@@ -25,7 +25,7 @@ define ntfy::user (
     exec { "ntfy_remove_user_${title}":
       command => "${ntfy_command} user del '${title}'",
       user    => $os_user,
-      onlyif  => "${ntfy_command}y user list | /bin/grep -q '^user ${title} '",
+      onlyif  => "${ntfy_command} user list | /bin/grep -q '^user ${title} '",
     }
   }
 }
