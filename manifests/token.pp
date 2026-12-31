@@ -34,13 +34,15 @@ define ntfy::token (
       command => "${ntfy_command} token add ${expires_flag} --label='${label}' '${user}'",
       user    => $os_user,
       unless  => "${ntfy_command} token list '${user}' | /bin/grep -qF '(${label})'",
-      require => Ntfy::User[$user],
     }
   } else {
     exec { "ntfy_remove_token_${user}_${label}":
-      command => "/bin/sh -c \"${ntfy_command} token list '${user}' | /bin/grep -F '(${label})' | /usr/bin/awk '{print \\$3}' | /usr/bin/xargs -r ${ntfy_command} token remove '${user}'\"",
-      user    => $os_user,
-      onlyif  => "${ntfy_command} token list '${user}' | /bin/grep -qF '(${label})'",
+      command  => "${ntfy_command} token list '${user}' | /bin/grep -F '(${label})' | /usr/bin/awk '{print \$2}' | /usr/bin/xargs -r -n1 ${ntfy_command} token remove '${user}'",
+      provider => shell,
+      user     => $os_user,
+      onlyif   => "${ntfy_command} token list '${user}' | /bin/grep -qF '(${label})'",
     }
   }
+
+  Ntfy::User <| title == $user |> -> Ntfy::Token[$title]
 }

@@ -24,17 +24,30 @@ define ntfy::access (
   require ntfy::params
   require ntfy::service
 
+  # "ntfy access <user>" prints only that user's rules, one per line
+  $list = "${ntfy_command} access '${user}' 2>&1"
+
   if $ensure == 'present' {
+    $label = $permission ? {
+      'deny'  => 'no',
+      default => $permission,
+    }
+    $line = "- ${label} access to topic ${topic}"
+
     exec { "ntfy_access_${user}_${topic}":
       command => "${ntfy_command} access '${user}' '${topic}' '${permission}'",
       user    => $os_user,
-      unless  => "${ntfy_command} user list | /bin/grep -qE '^user ${user} .*${topic}: ${permission}'",
+      unless  => "${list} | /bin/grep -qxF -e '${line}' -e '${line} (server config)'",
     }
   } else {
+    $pattern = regsubst($topic, '\*', '\\*', 'G')
+
     exec { "ntfy_revoke_${user}_${topic}":
       command => "${ntfy_command} access --reset '${user}' '${topic}'",
       user    => $os_user,
-      onlyif  => "${ntfy_command} user list | /bin/grep -qE '^user ${user} .*${topic}:'",
+      onlyif  => "${list} | /bin/grep -qE -e '^- .* access to topic ${pattern}( \\(server config\\))?$'",
     }
   }
+
+  Ntfy::User <| title == $user |> -> Ntfy::Access[$title]
 }

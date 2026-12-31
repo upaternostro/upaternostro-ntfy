@@ -43,6 +43,16 @@ define ntfy::user (
     }
   }
 
+  if $ensure == 'present' {
+    exec { "ntfy_user_role_${title}":
+      command  => "${ntfy_command} user change-role '${title}' '${role}'",
+      provider => shell,
+      user     => $os_user,
+      unless   => "${ntfy_command} access '${title}' 2>&1 | /usr/bin/head -n1 | /bin/grep -qF '(role: ${role}, '",
+      require  => Exec["ntfy_create_user_${title}"],
+    }
+  }
+
   if $ensure == 'present' and $tier != undef {
     # ntfy lists the tier name, not its code: look the name up first
     $name_of = "${ntfy_command} tier list | /bin/sed -n '/^tier ${tier} (id: /,/^- Name: /s/^- Name: //p'"
@@ -59,5 +69,7 @@ define ntfy::user (
       unless   => "n=\"${wanted}\"; ${header} | /bin/grep -qF -e \"tier: \$n)\" -e \"tier: \$n, \"",
       require  => Exec["ntfy_create_user_${title}"],
     }
+
+    Ntfy::Tier <| title == $tier |> -> Ntfy::User[$title]
   }
 }
