@@ -267,9 +267,9 @@ class ntfy (
   String                $root_user                                = $ntfy::params::root_user,
   String                $package_version                          = $ntfy::params::package_version,
   # Service parameters
-  String                $service_name                             = $ntfy::params::service_name,
-  String                $service_ensure                           = 'running',
-  Boolean               $service_enable                           = true,
+  String                $service_name                                 = $ntfy::params::service_name,
+  String                $service_ensure                               = $ntfy::params::service_ensure,
+  Boolean               $service_enable                               = $ntfy::params::service_enable,
   # Configuration file parameters
   String                $base_url                                 = "http://${facts['networking']['fqdn']}",
   Optional[String]      $listen_http                              = undef,

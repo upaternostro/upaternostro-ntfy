@@ -9,8 +9,8 @@
 #   Whether the service starts at boot.
 class ntfy::service (
   String  $service_name   = $ntfy::params::service_name,
-  String  $service_ensure,
-  Boolean $service_enable,
+  String  $service_ensure = $ntfy::params::service_ensure,
+  Boolean $service_enable = $ntfy::params::service_enable,
 ) inherits ntfy::params {
   service { "${service_name}":
     ensure => $service_ensure,

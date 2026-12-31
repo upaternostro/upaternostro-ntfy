@@ -21,6 +21,8 @@ class ntfy::params {
       $package_version      = '2.40.0'
       # service.pp parameters
       $service_name         = 'ntfy'
+      $service_ensure       = 'running'
+      $service_enable       = true
       # user.pp, access.pp and token.pp parameters (also use $os_user above)
       $ntfy_command         = '/usr/bin/ntfy'
     }
