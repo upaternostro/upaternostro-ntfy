@@ -136,7 +136,7 @@ class { 'ntfy':
 Pin the installed version in Hiera and raise it when you are ready:
 
 ```yaml
-ntfy::package_ensure: '2.40.0'
+ntfy::package_ensure: '2.41.0'
 ```
 
 A weekly GitHub Action compares the latest ntfy release with `package_version` in `params.pp` and opens an issue with the upstream changes to review.
@@ -324,4 +324,20 @@ Every parameter is documented with `@param` in the manifests. Generate the HTML 
 puppet strings generate --format markdown --out REFERENCE.md
 ```
 
+Even better, to generate `REFERENCE.md`, spawn a container (as it installs gems):
+
+```bash
+podman run --rm -v "$PWD":/module:Z -w /module docker.io/library/ruby:3.2-bookworm bin/reference.sh
+```
+
 Server options left unset are omitted from `server.yml`; see the [ntfy configuration reference](https://ntfy.sh/docs/config/) for their defaults and formats.
+
+## For the lazy developer:
+
+Just:
+
+```bash
+make
+```
+
+will execute tests and generate `REFERENCE.md`.
