@@ -3,6 +3,8 @@
 #
 # @param size
 #   Number with an optional K, M or G suffix.
+#
+# @return The formatted size.
 function ntfy::size_human(Pattern[/\A\d+[KMG]?\z/] $size) >> String {
   $factor = $size ? {
     /K\z/   => 1024,

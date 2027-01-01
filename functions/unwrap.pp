@@ -3,6 +3,8 @@
 #
 # @param value
 #   Plain or Sensitive value.
+#
+# @return The plain value.
 function ntfy::unwrap(Any $value) >> Any {
   $value ? {
     Sensitive => $value.unwrap,

@@ -91,6 +91,8 @@
 #   Maximum wait before writing a batch.
 # @param auth_file
 #   SQLite user database; defaults to <lib_dir>/user.db unless database_url is set.
+# @param auth_default_access
+#   Access granted when no ACL entry matches.
 # @param auth_startup_queries
 #   SQL run when the user database is opened.
 # @param auth_users

@@ -1,4 +1,5 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
+# @summary Default values for the module based on OS/version
 class ntfy::params {
   case $facts['os']['family'] {
     'Debian': {

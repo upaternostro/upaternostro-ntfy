@@ -3,6 +3,8 @@
 #
 # @param duration
 #   Number followed by s, m, h or d.
+#
+# @return The duration in seconds.
 function ntfy::duration_seconds(Pattern[/\A\d+[smhd]\z/] $duration) >> Integer {
   $factor = $duration ? {
     /s\z/   => 1,
