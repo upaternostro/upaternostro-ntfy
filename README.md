@@ -131,6 +131,18 @@ class { 'ntfy':
 
 ---
 
+## Upgrades
+
+Pin the installed version in Hiera and raise it when you are ready:
+
+```yaml
+ntfy::package_ensure: '2.40.0'
+```
+
+A weekly GitHub Action compares the latest ntfy release with `package_version` in `params.pp` and opens an issue with the upstream changes to review.
+
+---
+
 ## Tiers
 
 ```puppet

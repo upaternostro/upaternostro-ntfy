@@ -11,6 +11,7 @@ class ntfy::params {
       $apt_list_file        = '/etc/apt/sources.list.d/ntfy.list'
       $apt_update_command   = '/usr/bin/apt-get update'
       $package_name         = 'ntfy'
+      $package_ensure       = 'installed'
       # config.pp parameters
       $cache_dir            = '/var/cache/ntfy'
       $lib_dir              = '/var/lib/ntfy'

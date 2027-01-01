@@ -28,6 +28,9 @@
 #   Path of server.yml.
 # @param root_user
 #   Owner of server.yml.
+# @param package_ensure
+#   "installed", "latest" or an exact version, which is also pinned in APT.
+#   Independent from package_version, which only selects the template.
 # @param package_version
 #   Selects the server.yml template (templates/server_<version>.yml.epp); it does not pin the package.
 # @param service_name
@@ -262,6 +265,7 @@ class ntfy (
   String                $apt_list_file                                = $ntfy::params::apt_list_file,
   String                $apt_update_command                           = $ntfy::params::apt_update_command,
   String                $package_name                                 = $ntfy::params::package_name,
+  String                $package_ensure                               = 'installed',
   # Config parameters
   String                $cache_dir                                    = $ntfy::params::cache_dir,
   String                $lib_dir                                      = $ntfy::params::lib_dir,
@@ -430,6 +434,7 @@ class ntfy (
     apt_list_file      => $apt_list_file,
     apt_update_command => $apt_update_command,
     package_name       => $package_name,
+    package_ensure     => $package_ensure,
   } -> class { 'ntfy::config':
     cache_dir            => $cache_dir,
     attachment_cache_dir => $attachment_cache_dir,

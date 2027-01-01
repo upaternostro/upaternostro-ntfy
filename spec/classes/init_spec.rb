@@ -11,6 +11,15 @@ describe 'ntfy' do
   it { expect(rendered['auth-file']).to eq('/var/lib/ntfy/user.db') }
   it { expect(rendered['base-url']).to eq('http://node.example.org') }
 
+  it { is_expected.to contain_file('/etc/apt/preferences.d/ntfy').with_ensure('absent') }
+
+  context 'with a pinned version' do
+    let(:params) { { 'package_ensure' => '2.40.0' } }
+
+    it { is_expected.to contain_package('ntfy').with_ensure('2.40.0') }
+    it { is_expected.to contain_file('/etc/apt/preferences.d/ntfy').with_content(%r{Pin: version 2\.40\.0}) }
+  end
+
   context 'with terms of service dates' do
     let(:params) { { 'terms_url' => 'https://example.org/t', 'terms_last_updated' => '2026-12-24' } }
 
