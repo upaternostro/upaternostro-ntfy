@@ -43,7 +43,7 @@ jobs:
       - name: Build Puppet module tarball
         run: |
           gem install --no-document puppet-modulebuilder -v '~> 2.0'
-          ruby -rpuppet/modulebuilder -e 'puts Puppet::Modulebuilder::Builder.new(Dir.pwd).build'
+          ruby -rfileutils -rpuppet/modulebuilder -e 'puts Puppet::Modulebuilder::Builder.new(Dir.pwd).build'
 
       - name: Publish to Puppet Forge
         env:
