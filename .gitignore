@@ -19,3 +19,7 @@ Thumbs.db
 *~
 .idea/
 .vscode/
+
+# puppet-strings
+.yardoc/
+doc/

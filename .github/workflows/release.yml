@@ -1,0 +1,64 @@
+name: Release to Puppet Forge
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  # Same matrix as the CI (ci.yml needs "workflow_call" among its triggers)
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Build & Publish Module to Puppet Forge
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Verify Git tag matches metadata.json version
+        run: |
+          META_VERSION=$(ruby -rjson -e 'puts JSON.parse(File.read("metadata.json"))["version"]')
+          if [ "v${META_VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Git tag ${GITHUB_REF_NAME} does not match metadata.json version ${META_VERSION}"
+            exit 1
+          fi
+
+      - name: Copy LICENSE
+        run: cp LICENSE.md LICENSE
+
+      - name: Build Puppet module tarball
+        run: |
+          gem install --no-document puppet-modulebuilder -v '~> 2.0'
+          ruby -rpuppet/modulebuilder -e 'puts Puppet::Modulebuilder::Builder.new(Dir.pwd).build'
+
+      - name: Publish to Puppet Forge
+        env:
+          FORGE_API_KEY: ${{ secrets.PUPPET_FORGE_API_KEY }}
+        run: |
+          if [ -z "${FORGE_API_KEY}" ]; then
+            echo "::error::PUPPET_FORGE_API_KEY secret is not set"
+            exit 1
+          fi
+          curl -f -sS -X POST "https://forgeapi.puppet.com/v3/releases" \
+            -H "Authorization: Bearer ${FORGE_API_KEY}" \
+            -F "file=@$(ls pkg/*.tar.gz)"
+
+      - name: Create GitHub Release with tarball artifact
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: pkg/*.tar.gz
