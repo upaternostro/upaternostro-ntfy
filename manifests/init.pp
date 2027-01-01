@@ -445,6 +445,10 @@ class ntfy (
     service_enable => $service_enable,
   }
 
+  contain ntfy::install
+  contain ntfy::config
+  contain ntfy::service
+
   $tiers.each |String $code, Hash $params| {
     ntfy::tier { $code:
       * => $params,
