@@ -265,7 +265,7 @@ class ntfy (
   String                $apt_list_file                                = $ntfy::params::apt_list_file,
   String                $apt_update_command                           = $ntfy::params::apt_update_command,
   String                $package_name                                 = $ntfy::params::package_name,
-  String                $package_ensure                               = 'installed',
+  String                $package_ensure                               = $ntfy::params::package_ensure,
   # Config parameters
   String                $cache_dir                                    = $ntfy::params::cache_dir,
   String                $lib_dir                                      = $ntfy::params::lib_dir,
