@@ -1,6 +1,6 @@
 # Copyright Ugo Paternostro 2026. Licensed under the EUPL-1.2 or later.
 class ntfy::params {
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
       # init.pp parameters (also used in config.pp)
       $attachment_cache_dir = '/var/cache/ntfy/attachments'
@@ -28,7 +28,7 @@ class ntfy::params {
       $ntfy_command         = '/usr/bin/ntfy'
     }
     default: {
-      fail("OS ${::osfamily} not supported.")
+      fail("OS ${facts['os']['family']} not supported.")
     }
   }
 }

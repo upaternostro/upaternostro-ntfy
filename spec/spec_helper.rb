@@ -5,7 +5,7 @@ fixtures = File.expand_path('fixtures', __dir__)
 
 RSpec.configure do |c|
   c.module_path = File.join(fixtures, 'modules')
-  c.manifest_dir = File.join(fixtures, 'manifests')
+  c.manifest_dir = File.join(fixtures, 'manifests') if c.respond_to?(:manifest_dir=)
 end
 
 FACTS = {
